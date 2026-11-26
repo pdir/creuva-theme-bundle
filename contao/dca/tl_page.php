@@ -17,7 +17,7 @@ use Pdir\CreuvaThemeBundle\Design\DesignSettings;
  */
 PaletteManipulator::create()
     ->addLegend('creuva_legend', 'layout_legend', PaletteManipulator::POSITION_AFTER, true)
-    ->addField(['creuvaScheme', 'creuvaVariant', 'creuvaTypography', 'creuvaRadius'], 'creuva_legend', PaletteManipulator::POSITION_APPEND)
+    ->addField(['creuvaScheme', 'creuvaVariant', 'creuvaTypography', 'creuvaRadius', 'creuvaLicenseToken'], 'creuva_legend', PaletteManipulator::POSITION_APPEND)
     ->applyToPalette('root', 'tl_page')
     ->applyToPalette('rootfallback', 'tl_page')
 ;
@@ -51,6 +51,17 @@ $GLOBALS['TL_DCA']['tl_page']['fields']['creuvaRadius'] = [
     'reference' => &$GLOBALS['TL_LANG']['tl_page']['creuvaRadius_options'],
     'eval' => ['includeBlankOption' => true, 'blankOptionLabel' => &$GLOBALS['TL_LANG']['tl_page']['creuvaFromLayout'], 'tl_class' => 'w50 clr'],
     'sql' => ['type' => 'string', 'length' => 16, 'default' => ''],
+];
+
+/*
+ * License of the website (signed token of the pdir license check, see
+ * LicenseManager), usually stored by Layout › Creuva › License; validated by
+ * LicenseTokenListener when pasted.
+ */
+$GLOBALS['TL_DCA']['tl_page']['fields']['creuvaLicenseToken'] = [
+    'inputType' => 'text',
+    'eval' => ['maxlength' => 1024, 'decodeEntities' => true, 'spaceToUnderscore' => false, 'tl_class' => 'clr long'],
+    'sql' => ['type' => 'string', 'length' => 1024, 'default' => ''],
 ];
 
 /*

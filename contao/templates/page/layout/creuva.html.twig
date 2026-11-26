@@ -9,8 +9,8 @@
         main    – page content (articles)
         prefooter – full-width area above the footer (e.g. logo bar of partners)
         footer  – footer columns (logo, navigation, legal links)
-        bottom  – bottom bar (copyright, sitemap, cookie settings); always contains
-                  the "powered by contao-themes.net" link
+        bottom  – bottom bar (copyright, sitemap, cookie settings); contains the
+                  "powered by contao-themes.net" link unless the website is licensed
 #}
 
 {# Settings of the page layout, overridden by the website root (see DesignSettings::resolve()) #}
@@ -141,13 +141,21 @@
             </div>
         {% endslot %}
 
-        {# The copyright link is required by the theme licence (see LICENSE, section 2) #}
-        <div class="l-bottom">
-            <div class="l-container l-bottom__inner">
-                {% slot bottom %}{{ slot() }}{% endslot %}
-                <p class="c-powered-by">powered by <a href="https://contao-themes.net/creuva" hreflang="de">contao-themes.net</a></p>
+        {# The copyright link is required by the theme licence (see LICENSE, section 2),
+           unless the website has a license (Layout › Creuva › License) #}
+        {% set powered_by = creuva_licensed(page) ? '' : '<p class="c-powered-by">powered by <a href="https://contao-themes.net/creuva" hreflang="de" rel="nofollow">contao-themes.net</a></p>' %}
+        {% slot bottom %}
+            <div class="l-bottom">
+                <div class="l-container l-bottom__inner">{{ slot() }}{{ powered_by|raw }}</div>
             </div>
-        </div>
+        {% else %}
+            {# Licensed website without modules in the bottom bar: no empty bar #}
+            {% if powered_by %}
+                <div class="l-bottom">
+                    <div class="l-container l-bottom__inner">{{ powered_by|raw }}</div>
+                </div>
+            {% endif %}
+        {% endslot %}
     </footer>
     <!-- indexer::continue -->
 

@@ -10,6 +10,13 @@ Types of changes
     Security in case of vulnerabilities.
 )
 
+## [1.0.1](https://github.com/pdir/creuva-theme-bundle/tree/1.0.1) – 2026-xx-xx
+
+- [Fixed] The logo of the header and brand modules no longer has an alt text when the link already contains the visually hidden site name, so screen readers no longer read the name twice (Lighthouse "image-redundant-alt")
+- [Added] License activation (*Layout › Creuva › License*): with a license of the pdir license check, the "powered by contao-themes.net" link is no longer shown. The license is a signed token (Ed25519) for the domain and its subdomains, stored in the website root and verified offline in the front end
+- [Changed] The "powered by contao-themes.net" link has `rel="nofollow"`
+- [Changed] More package keywords and the support address `develop@pdir.dev` in the `composer.json`
+
 ## [1.0.0](https://github.com/pdir/creuva-theme-bundle/tree/1.0.0) – 2026-11-09
 
 Initial release. Requires Contao 5.7 (PHP 8.3+) or Contao 6 (PHP 8.4+), the Theme Components Bundle 2.0 and the CSS Style Selector Bundle 2.1.

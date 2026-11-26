@@ -152,7 +152,7 @@ class ThemeInstaller
         $required = [
             'tl_layout' => ['creuvavariant', 'creuvatypography', 'creuvascheme', 'creuvaradius', 'creuvalogoheight'],
             'tl_module' => ['creuvanavigation', 'creuvasociallinks', 'creuvasearch', 'creuvasearchpage'],
-            'tl_page' => ['creuvascheme', 'creuvavariant', 'creuvatypography', 'creuvaradius'],
+            'tl_page' => ['creuvascheme', 'creuvavariant', 'creuvatypography', 'creuvaradius', 'creuvalicensetoken'],
             'tl_content' => ['creuvaheadlineaccent'],
         ];
 

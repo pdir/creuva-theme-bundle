@@ -18,3 +18,6 @@ $GLOBALS['TL_LANG']['tl_page']['creuvaTypography_options'] = ['modern' => 'Moder
 $GLOBALS['TL_LANG']['tl_page']['creuvaRadius'] = ['Eckenradius', 'Überschreibt den Eckenradius des Seitenlayouts für diese Website.'];
 $GLOBALS['TL_LANG']['tl_page']['creuvaRadius_options'] = ['none' => 'Eckig', 'small' => 'Klein', 'medium' => 'Mittel', 'large' => 'Groß'];
 $GLOBALS['TL_LANG']['tl_page']['creuvaOgImage'] = ['Vorschaubild für soziale Netzwerke', 'Erscheint in der Linkvorschau (Open Graph) aller Seiten ohne eigenes Bild. Sonst wird das Bild eines News-Beitrags oder das erste Bild im Hauptbereich verwendet. Ideal: 1200 × 630 Pixel, keine SVG-Datei.'];
+$GLOBALS['TL_LANG']['tl_page']['creuvaLicenseToken'] = ['Lizenzschlüssel', 'Wird bei der Aktivierung unter Layout › Creuva › Lizenz automatisch eingetragen. Ohne Verbindung zu pdir.de kann der Schlüssel hier eingefügt werden.'];
+$GLOBALS['TL_LANG']['tl_page']['creuvaLicenseTokenInvalid'] = 'Der Lizenzschlüssel ist ungültig.';
+$GLOBALS['TL_LANG']['tl_page']['creuvaLicenseTokenDomain'] = 'Der Lizenzschlüssel gilt für „%s“, nicht für die Domain „%s“ dieses Startpunkts.';
