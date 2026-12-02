@@ -33,6 +33,9 @@
         'css-styles': '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.2.3-2.2 1.5-2.2H17a4 4 0 0 0 4-4c0-5-4-10-9-10Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="8" r="1"/>',
         download: '<path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 20h14"/>',
         license: '<circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3m-3.5 3.5 2.5 2.5m-5-.5 2 2"/>',
+        cart: '<circle cx="9" cy="20" r="1.25"/><circle cx="18" cy="20" r="1.25"/><path d="M2.5 3.5h2.6l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1l1.6-6.8H6.2"/>',
+        external: '<path d="M14 4h6v6m0-6-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+        heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/>',
         check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
         delete: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
         warning: '<path d="M10.3 4.2 2.5 17.6A2 2 0 0 0 4.2 20.6h15.6a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4m0 3.2v.1"/>',
@@ -79,7 +82,23 @@
 
     <div class="creuva-admin">
         <div class="creuva-admin__intro">
-            <p>{{ 'creuva_installer.intro'|trans }}</p>
+            <div class="creuva-admin__intro-head">
+                <p>
+                    {{ 'creuva_installer.intro'|trans }}
+                    <a class="creuva-admin__docs" href="{{ 'creuva_installer.docs_url'|trans }}" target="_blank" rel="noopener">{{ 'creuva_installer.docs'|trans }} {{ f.icon('external') }}</a>
+                </p>
+
+                {# Shop page of the theme, opens in a new window #}
+                <div class="creuva-admin__order">
+                    <a class="tl_submit creuva-admin__button creuva-admin__button--order" href="{{ 'creuva_installer.license_order_url'|trans }}" target="_blank" rel="noopener">
+                        {{ f.icon('cart') }} {{ 'creuva_installer.license_order'|trans }}
+                    </a>
+                    <p class="creuva-admin__order-note">
+                        <span>{{ 'creuva_installer.license_order_note.0'|trans }}</span>
+                        <span>{{ 'creuva_installer.license_order_note.1'|trans }} {{ f.icon('heart') }}</span>
+                    </p>
+                </div>
+            </div>
 
             {% if missing_columns %}
                 <p class="tl_error">{{ 'creuva_installer.missing_columns'|trans([missing_columns|join(', ')]) }}</p>
@@ -368,7 +387,27 @@
         .creuva-admin [hidden] { display: none !important; }
         .creuva-admin p { margin: 0; line-height: 1.5; }
         .creuva-admin__muted { color: var(--gray); }
-        .creuva-admin__intro { display: grid; gap: 10px; max-width: 70ch; }
+        .creuva-admin__intro { display: grid; gap: 10px; }
+        .creuva-admin__intro > p { max-width: 70ch; }
+        /* Intro text left, "Lizenz bestellen" top right; below each other if narrow */
+        .creuva-admin__intro-head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; justify-content: space-between; }
+        .creuva-admin__intro-head > p { flex: 1 1 40ch; max-width: 70ch; }
+        .creuva-admin__docs { display: inline-flex; gap: 4px; align-items: center; color: var(--contao); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+        .creuva-admin__docs:hover { text-decoration-thickness: 2px; }
+        .creuva-admin__docs .creuva-icon { width: 14px; height: 14px; }
+        /* "Lizenz bestellen": pill button in the Contao color with a soft glow, thank-you note with a heart below */
+        .creuva-admin__order { display: grid; gap: 8px; justify-items: center; }
+        .creuva-admin__order .creuva-admin__order-note { display: grid; justify-items: center; color: var(--gray); font-size: .75rem; line-height: 1.45; text-align: center; }
+        .creuva-admin__order-note span { display: inline-flex; gap: 5px; align-items: center; }
+        @container (max-width: 520px) { .creuva-admin__order .creuva-admin__order-note { justify-items: start; text-align: left; } }
+        .creuva-admin__order-note .creuva-icon { width: 14px; height: 14px; fill: var(--contao); stroke: var(--contao); animation: creuva-heart 2.4s ease-in-out infinite; }
+        @keyframes creuva-heart { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.2); } 90% { transform: scale(.95); } }
+        @media (prefers-reduced-motion: reduce) { .creuva-admin__order-note .creuva-icon { animation: none; } }
+        @container (max-width: 520px) { .creuva-admin__order { justify-items: start; } }
+        .creuva-admin .creuva-admin__button--order { gap: 8px; min-height: 42px; padding-inline: 22px; border: 0; border-radius: 999px; background: linear-gradient(135deg, color-mix(in srgb, var(--contao) 80%, #fff), var(--contao)); box-shadow: 0 4px 14px color-mix(in srgb, var(--contao) 35%, transparent); color: #fff; font-size: .9375rem; font-weight: 600; white-space: nowrap; transition: transform .15s, box-shadow .15s; }
+        .creuva-admin__button--order .creuva-icon { width: 18px; height: 18px; }
+        .creuva-admin .creuva-admin__button--order:hover { background: linear-gradient(135deg, var(--contao), color-mix(in srgb, var(--contao) 85%, #000)); box-shadow: 0 6px 18px color-mix(in srgb, var(--contao) 45%, transparent); color: #fff; transform: translateY(-1px); }
+        .creuva-admin .creuva-admin__button--order:focus-visible { outline: 2px solid var(--contao); outline-offset: 3px; }
 
         /* Result of the last action */
         .creuva-admin__result { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--content-border); border-left: 4px solid var(--green); border-radius: var(--border-radius-lg, 12px); background: var(--confirm-bg); }
