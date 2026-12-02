@@ -522,8 +522,8 @@ die Angaben müssen zur jeweiligen Website passen.
    | `footer` | Creuva Marke + Footer-Navigationen                         |
    | `bottom` | Copyright, Sitemap, Cookie-Einstellungen                   |
 
-   Die untere Leiste enthält immer den Link „powered by contao-themes.net“; er ist Teil der
-   Lizenz und darf nur mit einer Lizenz ohne Copyright-Link entfernt werden (siehe `LICENSE`).
+   Die untere Leiste enthält den Link „powered by contao-themes.net“; er ist Teil der
+   Lizenz und entfällt nur mit einer aktivierten Lizenz (siehe [Lizenz](#lizenz) und `LICENSE`).
    Footer-Spalten und untere Leiste liegen gemeinsam in einem `<footer>`.
 
    Barrierefreiheit: Jedes Navigationsmodul sollte unter *Experten-Einstellungen* eine
@@ -1046,4 +1046,24 @@ theme-idee/        Konzept und Entwürfe
 ## Lizenz
 
 Proprietär – © pdir GmbH, siehe [LICENSE](LICENSE).
+
+### Lizenz aktivieren (ohne Copyright-Link)
+
+Mit einer gekauften Lizenz entfällt der Link „powered by contao-themes.net“. Die Lizenz gilt
+für eine Domain und alle ihre Subdomains und läuft nicht ab.
+
+1. Im Backend *Layout › Creuva › Lizenz* den Startpunkt wählen und *Lizenz aktivieren*
+   klicken. Ohne Domain im Startpunkt die gekaufte Domain angeben.
+2. Das Theme fragt den Lizenz-Check auf pdir.de ab. Übertragen werden nur die Domain und
+   der Theme-Name, keine IP-Adressen oder sonstigen Daten.
+3. pdir.de antwortet mit einem signierten Lizenzschlüssel (Ed25519), der im Startpunkt
+   gespeichert wird (*Creuva-Design › Lizenzschlüssel*).
+
+Im Frontend prüft das Theme nur diese Signatur mit dem eingebauten öffentlichen Schlüssel
+und vergleicht die Domain mit der aufgerufenen. Es gibt keine Verbindung zu pdir.de, ein
+Ausfall des Lizenz-Checks wirkt sich nicht auf die Website aus. Der Schlüssel gilt nur für
+seine Domain und dieses Theme, er lässt sich also nicht auf andere Websites übertragen.
+
+Ohne Verbindung zu pdir.de (z. B. auf abgeschotteten Servern) kann der Lizenzschlüssel auch
+direkt in den Startpunkt eingefügt werden; den Schlüssel stellt der Support aus.
 Hinweise zu Bibliotheken und Schriften Dritter: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

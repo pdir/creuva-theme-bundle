@@ -13,6 +13,7 @@ namespace Pdir\CreuvaThemeBundle\Controller\Backend;
 use Contao\CoreBundle\Controller\Backend\AbstractBackendController;
 use Pdir\CreuvaThemeBundle\Exporter\ZipWriter;
 use Pdir\CreuvaThemeBundle\Installer\ThemeInstaller;
+use Pdir\CreuvaThemeBundle\License\LicenseManager;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -35,7 +36,8 @@ use Symfony\Component\Yaml\Yaml;
  * commands are run with the options of the forms, so both ways behave exactly
  * the same. A reset without a new installation is only available on the
  * console (creuva:reset). Exports stay in var/exports and can be downloaded as
- * a ZIP file.
+ * a ZIP file. The license of a website root is activated with the pdir license
+ * check (LicenseManager).
  */
 #[IsGranted('ROLE_ADMIN', message: 'Access restricted to administrators.')]
 class InstallerController extends AbstractBackendController
@@ -52,6 +54,7 @@ class InstallerController extends AbstractBackendController
         private readonly ThemeInstaller $installer,
         private readonly KernelInterface $kernel,
         private readonly ZipWriter $zipWriter,
+        private readonly LicenseManager $licenseManager,
         #[Autowire(param: 'kernel.project_dir')]
         private readonly string $projectDir,
         private readonly Filesystem $filesystem = new Filesystem(),
@@ -68,6 +71,9 @@ class InstallerController extends AbstractBackendController
 
             if ('export-delete' === $action) {
                 $session?->set(self::RESULT_KEY, ['action' => 'export', ...$this->deleteExport((string) $request->request->get('name'))]);
+            } elseif ('license' === $action) {
+                $message = $this->licenseManager->activate($request->request->getInt('root'), (string) $request->request->get('domain'));
+                $session?->set(self::RESULT_KEY, ['action' => 'license', 'success' => LicenseManager::RESULT_ACTIVATED === $message, 'message' => $message, 'command' => '', 'output' => '']);
             } elseif (null !== ($command = $this->buildCommand($request))) {
                 $result = ['action' => $action, ...$this->run($command)];
 
@@ -96,6 +102,7 @@ class InstallerController extends AbstractBackendController
             'root_pages' => $rootPages,
             'theme_name' => $this->suggestThemeName(),
             'exports' => $this->getExports(),
+            'licenses' => $this->licenseManager->getRootPages(),
         ]);
     }
 

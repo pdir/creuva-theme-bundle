@@ -32,6 +32,8 @@
         styleguide: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>',
         'css-styles': '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.2.3-2.2 1.5-2.2H17a4 4 0 0 0 4-4c0-5-4-10-9-10Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="8" r="1"/>',
         download: '<path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 20h14"/>',
+        license: '<circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3m-3.5 3.5 2.5 2.5m-5-.5 2 2"/>',
+        check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
         delete: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
         warning: '<path d="M10.3 4.2 2.5 17.6A2 2 0 0 0 4.2 20.6h15.6a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4m0 3.2v.1"/>',
     } %}
@@ -70,7 +72,7 @@
 
     {% set areas = ['install', 'export'] %}
     {% if root_pages %}{% set areas = areas|merge(['styleguide']) %}{% endif %}
-    {% set areas = areas|merge(['css-styles']) %}
+    {% set areas = areas|merge(['css-styles', 'license']) %}
 
     {# The area of the last action stays open, otherwise the first one #}
     {% set active = result.action|default('install') in areas ? result.action|default('install') : 'install' %}
@@ -113,7 +115,7 @@
         {% endif %}
 
         {# Tiles: switch between the areas #}
-        <div class="creuva-admin__tiles" role="tablist">
+        <div class="creuva-admin__tiles" role="tablist" style="--creuva-tiles: {{ areas|length }}">
             {% for area in areas %}
                 {% set key = area|replace({'-': '_'}) %}
                 <button type="button" class="creuva-admin__tile" role="tab" id="creuva-tab-{{ area }}" aria-controls="creuva-panel-{{ area }}" aria-selected="{{ area == active ? 'true' : 'false' }}" data-creuva-tab="{{ area }}">
@@ -318,6 +320,47 @@
 
             {{ f.form_start('css-styles') }}{{ f.form_end('css_styles_submit') }}
         </section>
+
+        {# License: removes the "powered by" link (LicenseManager) #}
+        <section class="creuva-admin__panel" role="tabpanel" id="creuva-panel-license" aria-labelledby="creuva-tab-license"{{ 'license' != active ? ' hidden' }}>
+            {{ f.panel_head('license') }}
+
+            {% if licenses %}
+                <ul class="creuva-admin__licenses">
+                    {% for root in licenses %}
+                        <li class="creuva-admin__license{{ root.licensed ? ' is-licensed' }}">
+                            <span class="creuva-admin__license-icon">{{ f.icon(root.licensed ? 'check' : 'license') }}</span>
+                            <span><strong>{{ root.title }}</strong> <span class="creuva-admin__muted">(ID {{ root.id }}{{ root.dns ? ', ' ~ root.dns }})</span></span>
+                            <span class="creuva-admin__license-status">
+                                {{ root.licensed ? 'creuva_installer.license_status_active'|trans([root.licensed]) : 'creuva_installer.license_status_none'|trans }}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                {{ f.form_start('license') }}
+                    <div class="widget w50 clr">
+                        {{ f.label('license_root', 'creuva_license_root') }}
+                        {# The first website without license is preselected #}
+                        {% set unlicensed = licenses|filter(root => root.licensed is null)|first %}
+                        <select name="root" id="creuva_license_root" class="tl_select">
+                            {% for root in licenses %}
+                                <option value="{{ root.id }}"{{ unlicensed and root.id == unlicensed.id ? ' selected' }}>{{ root.title }} (ID {{ root.id }}{{ root.dns ? ', ' ~ root.dns }})</option>
+                            {% endfor %}
+                        </select>
+                        {{ f.help('license_root') }}
+                    </div>
+
+                    <div class="widget w50">
+                        {{ f.label('license_domain', 'creuva_license_domain') }}
+                        <input type="text" name="domain" id="creuva_license_domain" class="tl_text" maxlength="253" placeholder="example.com" autocomplete="off" spellcheck="false">
+                        {{ f.help('license_domain') }}
+                    </div>
+                {{ f.form_end('license_submit') }}
+            {% else %}
+                <p class="creuva-admin__empty">{{ 'creuva_installer.no_roots'|trans }}</p>
+            {% endif %}
+        </section>
     </div>
 
     <style>
@@ -342,6 +385,17 @@
         @container (min-width: 1000px) { .creuva-admin__tiles, .creuva-admin__modes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
         @container (max-width: 520px) { .creuva-admin__tiles, .creuva-admin__modes { grid-template-columns: minmax(0, 1fr); } }
         .creuva-admin__tiles { gap: 12px; }
+        @container (min-width: 1000px) { .creuva-admin__tiles { grid-template-columns: repeat(var(--creuva-tiles, 4), minmax(0, 1fr)); } }
+
+        /* License */
+        .creuva-admin__licenses { display: grid; gap: 8px; margin: 0; padding: 16px 20px 0; list-style: none; }
+        .creuva-admin__license { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--content-border); border-radius: var(--border-radius, 6px); background: var(--table-even); }
+        .creuva-admin__license-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: color-mix(in srgb, var(--gray) 14%, transparent); color: var(--gray); }
+        .creuva-admin__license-icon .creuva-icon { width: 18px; height: 18px; }
+        .creuva-admin__license.is-licensed .creuva-admin__license-icon { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+        .creuva-admin__license-status { color: var(--gray); font-size: .8125rem; }
+        .creuva-admin__license.is-licensed .creuva-admin__license-status { color: var(--green); font-weight: 600; }
+        @container (max-width: 520px) { .creuva-admin__license { grid-template-columns: auto 1fr; } .creuva-admin__license-status { grid-column: 2; } }
         .creuva-admin__tile { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: start; padding: 14px 16px; border: 1px solid var(--content-border); border-radius: var(--border-radius-lg, 12px); background: var(--content-bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
         .creuva-admin__tile:hover { border-color: var(--contao); transform: translateY(-1px); }
         .creuva-admin__tile:focus-visible { outline: 2px solid var(--contao); outline-offset: 2px; }
