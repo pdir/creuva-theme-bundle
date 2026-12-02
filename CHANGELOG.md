@@ -14,6 +14,7 @@ Types of changes
 
 - [Added] License activation (*Layout › Creuva › License*): with a license of the pdir license check, the "powered by contao-themes.net" link is no longer shown. The license is a signed token (Ed25519) for the domain and its subdomains, stored in the website root and verified offline in the front end
 - [Added] Back end: "Order license" button with a link to the shop and a link to the documentation (*Layout › Creuva*)
+- [Added] Add a maintenance page in the Creuva design
 - [Changed] The "powered by contao-themes.net" link has `rel="nofollow"`
 
 ## [1.2.0](https://github.com/pdir/creuva-theme-bundle/tree/1.2.0) – 2026-11-19

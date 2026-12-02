@@ -1,0 +1,147 @@
+{#
+    Maintenance page in the Creuva design (overrides the one of Contao).
+
+    Used for the maintenance mode of a website root and the system maintenance
+    mode (contao:maintenance-mode, Contao Manager), see
+    src/Maintenance/MaintenancePage.php. The CSS is inlined because the system
+    maintenance mode delivers a static file. Websites without the Creuva page
+    layout get the maintenance page of Contao. Texts: MSC.creuvaMaintenance*
+    (contao/languages), a page of the type "503 Service unavailable" in the
+    website root replaces this page completely.
+#}
+{% set maintenance = creuva_maintenance() %}
+
+{% if maintenance is null %}
+    {{ include('@Contao_ContaoCoreBundle/error/service_unavailable.html.twig') }}
+{% else %}
+    {% set creuva = maintenance.design %}
+    {% set locale = maintenance.locale %}
+    {# Labels in the language of the website (also on the command line) #}
+    {% set label = {} %}
+    {% for key in ['Badge', 'Title', 'Highlight', 'Text', 'Reload', 'Contact'] %}
+        {% set label = label|merge({(key): ('MSC.creuvaMaintenance' ~ key)|trans([], 'contao_default', locale)}) %}
+    {% endfor %}
+
+    {# Custom colors and logo height of the page layout, see page/layout/creuva.html.twig #}
+    {% set creuva_tokens = [
+        creuva.logoHeight ? '--logo-height:' ~ creuva.logoHeight,
+        creuva.primary ? '--scheme-primary:#' ~ creuva.primary,
+        creuva.accent ? '--scheme-accent:#%s;--scheme-accent-text:#%s;--scheme-accent-contrast:#%s;--scheme-dark-accent:#%s;--scheme-dark-accent-muted:#%s'|format(creuva.accent, creuva.accentText, creuva.accentContrast, creuva.darkAccent, creuva.darkAccentMuted),
+        creuva.darkPrimary ? '--scheme-dark-primary:#%s;--scheme-dark-primary-contrast:#fff;--scheme-dark-accent-on-primary:#%s'|format(creuva.darkPrimary, creuva.darkAccentOnPrimary),
+    ]|filter(v => v)|join(';') %}
+
+    {% set html_attributes = attrs()
+        .set('lang', locale|replace({'_': '-'}))
+        .set('data-theme', 'auto' == creuva.variant ? 'light' : creuva.variant)
+        .setIfExists('data-theme-mode', 'auto' == creuva.variant ? 'auto' : null)
+        .set('data-typography', creuva.typography|default('modern'))
+        .setIfExists('data-scheme', creuva.scheme ?: null)
+        .set('data-radius', creuva.radius)
+        .setIfExists('style', creuva_tokens ? creuva_tokens|csp_unsafe_inline_style : null)
+    %}
+
+    {% set title_parts = label.Title|split('%s', 2) %}
+    {% set contact_parts = label.Contact|split('%s', 2) %}
+
+<!DOCTYPE html>
+<html{{ html_attributes }}>
+<head>
+    <meta charset="utf-8">
+    <title>{{ label.Badge }}{{ maintenance.title ? ' – ' ~ maintenance.title }}</title>
+    <meta name="generator" content="Contao Open Source CMS">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,shrink-to-fit=no">
+    {% if maintenance.favicon %}
+        <link rel="icon" href="{{ asset(maintenance.favicon) }}" sizes="32x32">
+    {% endif %}
+    {% if maintenance.faviconSvg %}
+        <link rel="icon" href="{{ asset(maintenance.faviconSvg) }}" type="image/svg+xml">
+    {% endif %}
+    {# Variant "auto": light or dark like the system setting #}
+    <script{{ attrs().setIfExists('nonce', csp_nonce('script-src')) }}>
+        (() => {
+            const root = document.documentElement;
+            const dark = matchMedia('(prefers-color-scheme: dark)');
+            const update = () => {
+                if ('auto' === root.dataset.themeMode) {
+                    root.dataset.theme = dark.matches ? 'dark' : 'light';
+                }
+            };
+            update();
+            dark.addEventListener('change', update);
+        })();
+    </script>
+    <style{{ attrs().setIfExists('nonce', csp_nonce('style-src')) }}>{{ maintenance.css|raw }}</style>
+</head>
+<body class="c-maintenance">
+    <div class="c-maintenance__backdrop" aria-hidden="true"><div class="c-maintenance__grid"></div></div>
+
+    <header class="c-maintenance__header">
+        {% if maintenance.logo %}
+            <img class="c-maintenance__logo" src="{{ asset(maintenance.logo.path) }}" alt="{{ maintenance.logo.text ?: maintenance.title }}">
+        {% elseif maintenance.title %}
+            <span class="c-maintenance__brand">{{ maintenance.title }}</span>
+        {% endif %}
+    </header>
+
+    <main class="c-maintenance__main">
+        <div class="c-maintenance__content">
+            <p class="c-maintenance__badge"><span class="c-maintenance__dot" aria-hidden="true"></span>{{ label.Badge }}</p>
+
+            <h1 class="c-maintenance__title">
+                {{- title_parts[0] -}}
+                {%- if title_parts|length > 1 %}<em>{{ label.Highlight }}</em>{{ title_parts[1] }}{% endif -%}
+            </h1>
+
+            <p class="c-maintenance__text">{{ label.Text }}</p>
+
+            <div class="c-maintenance__progress" aria-hidden="true"></div>
+
+            <div class="c-maintenance__actions">
+                {# Reloads the current address #}
+                <a class="c-maintenance__button" href="">{{ label.Reload }}</a>
+
+                {% if maintenance.email %}
+                    <p class="c-maintenance__contact">
+                        {{- contact_parts[0] -}}
+                        {%- if contact_parts|length > 1 %}<a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;{{ maintenance.email|raw }}">{{ maintenance.email|raw }}</a>{{ contact_parts[1] }}{% endif -%}
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        {# Two meshing gears (teeth: dashed stroke, 16 and 8 teeth of the same size) on a turning orbit #}
+        <div class="c-maintenance__visual" aria-hidden="true">
+            <svg viewBox="0 0 320 320" focusable="false">
+                <circle class="c-maintenance__disc" cx="160" cy="160" r="128"/>
+                <g class="c-maintenance__orbit">
+                    <circle cx="160" cy="160" r="150"/>
+                    <circle class="c-maintenance__satellite" cx="160" cy="10" r="7"/>
+                </g>
+                {# Pitch radii 58 + 29 = center distance 87 (45°); the dash offsets put a
+                   tooth of the large gear into a gap of the small one at the contact point #}
+                <g class="c-maintenance__gear c-maintenance__gear--large">
+                    <circle class="c-maintenance__teeth" cx="138" cy="180" r="58" pathLength="32" stroke-dasharray="1 1" stroke-dashoffset="0.5"/>
+                    <circle class="c-maintenance__body" cx="138" cy="180" r="52"/>
+                    <circle class="c-maintenance__hole" cx="138" cy="180" r="18"/>
+                </g>
+                <g class="c-maintenance__gear c-maintenance__gear--small">
+                    <circle class="c-maintenance__teeth" cx="199.5" cy="118.5" r="29" pathLength="16" stroke-dasharray="1 1" stroke-dashoffset="1.5"/>
+                    <circle class="c-maintenance__body" cx="199.5" cy="118.5" r="23"/>
+                    <circle class="c-maintenance__hole" cx="199.5" cy="118.5" r="8"/>
+                </g>
+                <path class="c-maintenance__spark" d="M256 214l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+                <path class="c-maintenance__spark" d="M70 70l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+                <path class="c-maintenance__spark" d="M250 50l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z"/>
+            </svg>
+        </div>
+    </main>
+
+    {% if maintenance.title %}
+        <footer class="c-maintenance__footer">
+            <p>&copy; {{ 'now'|date('Y') }} {{ maintenance.title }}</p>
+        </footer>
+    {% endif %}
+</body>
+</html>
+{% endif %}

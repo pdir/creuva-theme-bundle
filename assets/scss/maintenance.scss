@@ -1,0 +1,13 @@
+// Maintenance page (contao/templates/error/service_unavailable.html.twig).
+// Built to public/maintenance.css and inlined into the page, because the system
+// maintenance mode delivers a static file (var/maintenance.html) that must work
+// even while the vendor directory is being updated. Only the tokens, color
+// schemes and base styles of the theme plus the maintenance component.
+@use 'base/layers';
+@use 'base/fonts';
+@use 'base/schemes';
+@use 'base/tokens';
+@use 'base/reset';
+@use 'base/typography';
+@use 'base/accessibility';
+@use 'components/maintenance';
