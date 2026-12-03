@@ -18,7 +18,11 @@ $GLOBALS['TL_LANG']['FMD']['creuva'] = 'Creuva';
 $GLOBALS['TL_LANG']['FMD']['creuva_header'] = ['Creuva Header', 'Kopfbereich mit Logo, Navigation, CTA-Button und mobilem Menü.'];
 $GLOBALS['TL_LANG']['FMD']['creuva_style_switcher'] = ['Creuva Style-Switcher', 'Vorschau der Farbschemen, Designvarianten und Eckenradien im Frontend (z. B. für eine Demo-Website). Am besten im Slot „top“ platzieren.'];
 $GLOBALS['TL_LANG']['FMD']['creuva_brand'] = ['Creuva Marke', 'Logo, Claim und Social-Media-Links, z. B. für den Footer.'];
+$GLOBALS['TL_LANG']['FMD']['creuva_account_link'] = ['Creuva Konto-Link', 'Personen-Symbol für den Header: führt Besucher zur Anmeldung und angemeldete Mitglieder zu ihrem Konto. Im Header-Modul unter „Header-Aktionen“ auswählen.'];
 
+$GLOBALS['TL_LANG']['MSC']['creuvaAccount'] = 'Mein Konto';
+$GLOBALS['TL_LANG']['MSC']['creuvaLogin'] = 'Anmelden';
+$GLOBALS['TL_LANG']['MSC']['creuvaThemeElement'] = 'Element';
 $GLOBALS['TL_LANG']['MSC']['creuvaMenu'] = 'Menü';
 $GLOBALS['TL_LANG']['MSC']['creuvaSubmenu'] = 'Untermenü %s';
 $GLOBALS['TL_LANG']['MSC']['creuvaHome'] = 'Zur Startseite';

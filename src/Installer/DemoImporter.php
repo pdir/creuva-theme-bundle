@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Pdir\CreuvaThemeBundle\Installer;
 
 use Contao\CoreBundle\Filesystem\VirtualFilesystemInterface;
+use Pdir\CreuvaThemeBundle\Demo\DemoExtensions;
 use Doctrine\DBAL\Connection;
 use Imagine\Image\ImagineInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -32,6 +33,13 @@ use Symfony\Component\Yaml\Yaml;
  *   calendar:<key>       ID of a demo event calendar
  *   image_size:<key>     ID of a demo image size ("size: image_size:card" is
  *                        short for ['', '', 'image_size:card'])
+ *   content:<key>        ID of a content element of the theme ("themeElements")
+ *   member_group:<key>   ID of a member group ("memberGroups", an existing group
+ *                        with the same name is reused, e.g. for protected pages)
+ *   <type>:<key>         records of demo extensions (DemoExtensionInterface),
+ *                        e.g. iso_config:standard of the Creuva shop
+ *   {csv: [ref, …]}      comma separated IDs (e.g. "1,4" of Isotope fields)
+ *   fields without a column are stored in "jsonData" (virtual fields)
  *   date:<relative>      timestamp relative to the day of the import, e.g.
  *                        "date:+5 days 15:00" (events and news: "date: +5 days")
  *   headline: "Text"     headline as h2 (or {value: …, unit: h1})
@@ -86,6 +94,7 @@ class DemoImporter
         private readonly CssStyleValues $cssStyleValues,
         #[Autowire(service: 'contao.image.imagine')]
         private readonly ImagineInterface $imagine,
+        private readonly DemoExtensions $extensions = new DemoExtensions(),
     ) {
     }
 
@@ -112,6 +121,14 @@ class DemoImporter
         foreach (glob($this->getDemoRoot().'/*/demo.yaml') ?: [] as $file) {
             $definition = Yaml::parseFile($file);
             $demos[basename(\dirname($file))] = (string) ($definition['title'] ?? basename(\dirname($file)));
+        }
+
+        // Demos of extensions, e.g. the shop of the Creuva Isotope bundle
+        foreach ($this->extensions->getDemoDirectories() as $name => $dir) {
+            if (!isset($demos[$name]) && is_file($dir.'/demo.yaml')) {
+                $definition = Yaml::parseFile($dir.'/demo.yaml');
+                $demos[$name] = (string) ($definition['title'] ?? $name);
+            }
         }
 
         ksort($demos);
@@ -146,6 +163,10 @@ class DemoImporter
     {
         if (!$this->isLocalDemo($demo)) {
             $dir = $this->getDemoRoot().'/'.$demo;
+
+            if (!is_dir($dir) && isset($this->extensions->getDemoDirectories()[$demo])) {
+                $dir = $this->extensions->getDemoDirectories()[$demo];
+            }
 
             if (!preg_match('/^[a-z0-9-]+$/', $demo) || !is_file($dir.'/demo.yaml')) {
                 throw new \InvalidArgumentException(\sprintf('Unknown demo "%s" (available: %s, or a folder like "%s/my-demo").', $demo, implode(', ', array_keys($this->getAvailableDemos())), $this->uploadPath));
@@ -210,10 +231,13 @@ class DemoImporter
      * @param string               $filesFolder target in the file manager (relative to the upload path)
      * @param array<string, mixed> $definition
      */
-    public function prepareDirectory(string $dir, string $filesFolder, array $definition, string $language = 'de'): void
+    public function prepareDirectory(string $dir, string $filesFolder, array $definition, string $language = 'de', bool $reset = true): void
     {
-        $this->refs = [];
-        $this->warnings = [];
+        if ($reset) {
+            $this->refs = [];
+            $this->warnings = [];
+        }
+
         $this->demoDir = $dir;
 
         $this->importFiles($filesFolder);
@@ -305,6 +329,8 @@ class DemoImporter
      */
     public function importPages(array $definition, int $rootId, int $sortingOffset = 0): array
     {
+        // Before the pages, protected pages refer to them
+        $this->importMemberGroups($definition);
         $this->importPageTree($definition['pages'] ?? [], $rootId, $sortingOffset);
 
         return $this->refs['page'] ?? [];
@@ -363,6 +389,25 @@ class DemoImporter
     }
 
     /**
+     * Creates the content elements of the theme ("themeElements", e.g. a cart in
+     * the header), referenced as "content:<key>" in the header and layout slots.
+     *
+     * @param array<string, mixed> $definition
+     */
+    public function importThemeElements(array $definition, int $themeId): void
+    {
+        $i = 0;
+
+        foreach ($definition['themeElements'] ?? [] as $key => $element) {
+            if (null === ($data = $this->resolveRow($element))) {
+                continue;
+            }
+
+            $this->refs['content'][(string) $key] = $this->insert('tl_content', $data + ['pid' => $themeId, 'ptable' => 'tl_theme', 'sorting' => ++$i * 128]);
+        }
+    }
+
+    /**
      * Creates the articles and content elements of all pages and news.
      *
      * @param array<string, mixed> $definition
@@ -403,6 +448,94 @@ class DemoImporter
     public function resolvePage(string $alias): int|null
     {
         return $this->refs['page'][$alias] ?? null;
+    }
+
+    /**
+     * Registers a record of a demo extension, so the definition can refer to it
+     * with "<type>:<key>" (the type has to be returned by getReferenceTypes()).
+     */
+    public function addReference(string $type, string $key, int|string $value): void
+    {
+        $this->refs[$type][$key] = $value;
+    }
+
+    public function getReference(string $type, string $key): int|string|null
+    {
+        return $this->refs[$type][$key] ?? null;
+    }
+
+    /**
+     * @return array<string, int|string> key => ID/UUID
+     */
+    public function getReferences(string $type): array
+    {
+        return $this->refs[$type] ?? [];
+    }
+
+    public function addWarning(string $warning): void
+    {
+        $this->warnings[] = $warning;
+    }
+
+    /**
+     * Directory of the definition that is being imported (e.g. for own files of
+     * a demo extension next to the "files" folder).
+     */
+    public function getCurrentDirectory(): string
+    {
+        return $this->demoDir;
+    }
+
+    /**
+     * Resolves the values of a record like the importer does for pages and
+     * content elements (references, headlines, booleans, arrays); null if a
+     * reference cannot be resolved (with a warning).
+     *
+     * @param array<string, mixed> $row
+     *
+     * @return array<string, mixed>|null
+     */
+    public function resolveRecord(array $row): array|null
+    {
+        return $this->resolveRow($row);
+    }
+
+    /**
+     * Inserts a record (values as returned by resolveRecord()), with tstamp.
+     *
+     * @param array<string, mixed> $data
+     */
+    public function insertRecord(string $table, array $data): int
+    {
+        return $this->insert($table, $data);
+    }
+
+    /**
+     * Adds the articles of a definition to an existing page, e.g. the section of
+     * an extension on the styleguide page (call importModules() before).
+     *
+     * @param list<array<string, mixed>> $articles
+     */
+    public function importArticlesInto(int $pageId, array $articles, string $alias): void
+    {
+        $sorting = (int) $this->connection->fetchOne('SELECT MAX(sorting) FROM tl_article WHERE pid = ?', [$pageId]);
+
+        foreach ($articles as $i => $article) {
+            $elements = $article['elements'] ?? [];
+            unset($article['elements']);
+
+            $data = $this->resolveRow($article) ?? [];
+            $data += [
+                'pid' => $pageId,
+                'sorting' => $sorting + ($i + 1) * 128,
+                'inColumn' => 'main',
+                'author' => $this->getAuthor(),
+                'published' => 1,
+                'alias' => $this->uniqueAlias('tl_article', $alias.'-'.($this->slug((string) ($article['title'] ?? '')) ?: $i + 1)),
+            ];
+
+            $this->importElements($elements, $this->insert('tl_article', $data), 'tl_article');
+        }
     }
 
     /**
@@ -562,6 +695,24 @@ class DemoImporter
         }
 
         $this->fixFolderPermissions($publicFolder);
+    }
+
+    /**
+     * Member groups are kept by creuva:reset, an existing group with the same
+     * name is therefore reused instead of creating a duplicate.
+     *
+     * @param array<string, mixed> $definition
+     */
+    private function importMemberGroups(array $definition): void
+    {
+        foreach ($definition['memberGroups'] ?? [] as $key => $group) {
+            $group = \is_array($group) ? $group : ['name' => (string) $group];
+            $id = $this->connection->fetchOne('SELECT id FROM tl_member_group WHERE name = ?', [$group['name']]);
+
+            $this->refs['member_group'][(string) $key] = false !== $id
+                ? (int) $id
+                : $this->insert('tl_member_group', $this->resolveRow($group) ?? []);
+        }
     }
 
     /**
@@ -810,15 +961,21 @@ class DemoImporter
             return $value ? 1 : 0;
         }
 
+        // Comma separated IDs, e.g. "{csv: ['iso_payment:vorkasse', 'iso_payment:rechnung']}"
+        if (\is_array($value) && ['csv'] === array_keys($value)) {
+            return implode(',', array_map(fn ($v) => (string) $this->resolveValue($v), (array) $value['csv']));
+        }
+
         if (\is_array($value)) {
-            // Nested arrays (e.g. options of a form field) only get the page aliases replaced
+            // Nested arrays (e.g. options of a form field or rows of a wizard): references
+            // and page aliases are resolved, other values are kept
             return serialize(array_map(function ($v) {
                 if (!\is_array($v)) {
                     return $this->resolveValue($v);
                 }
 
                 array_walk_recursive($v, function (&$item): void {
-                    $item = \is_string($item) ? $this->replacePageAliases($item) : $item;
+                    $item = \is_string($item) ? $this->resolveValue($item) : $item;
                 });
 
                 return $v;
@@ -838,7 +995,7 @@ class DemoImporter
             return $timestamp;
         }
 
-        if (!preg_match('/^(file|page|module|form|news_archive|calendar|image_size):(.+)$/', $value, $matches)) {
+        if (!preg_match('/^('.$this->getReferencePattern().'):(.+)$/', $value, $matches)) {
             return $this->replacePageAliases($value);
         }
 
@@ -855,15 +1012,63 @@ class DemoImporter
     }
 
     /**
+     * Reference types of the importer and the demo extensions as regex.
+     */
+    private function getReferencePattern(): string
+    {
+        $types = ['file', 'page', 'module', 'content', 'member_group', 'form', 'news_archive', 'calendar', 'image_size', ...$this->extensions->getReferenceTypes()];
+
+        return implode('|', array_map(static fn (string $type): string => preg_quote($type, '/'), $types));
+    }
+
+    /**
      * @param array<string, mixed> $data
      */
     private function insert(string $table, array $data): int
     {
         $data += $this->getCssStyleData($table, $data);
+        $data = $this->moveVirtualFields($table, $data);
 
-        $this->connection->insert($table, $data + ['tstamp' => time()]);
+        $data += ['tstamp' => time()];
+
+        // Quoted column names, some are reserved words (e.g. "groups" in MySQL 8)
+        $this->connection->insert($table, array_combine(array_map($this->connection->quoteIdentifier(...), array_keys($data)), $data));
 
         return (int) $this->connection->lastInsertId();
+    }
+
+    /**
+     * Virtual fields (Contao 5.7) have no column of their own, they are stored in
+     * the JSON column "jsonData" (e.g. the settings of the Isotope elements). The
+     * definition lists them like other fields.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    private function moveVirtualFields(string $table, array $data): array
+    {
+        if (!$this->columnExists($table, 'jsonData')) {
+            return $data;
+        }
+
+        $json = [];
+
+        foreach ($data as $field => $value) {
+            if ('jsonData' !== $field && !$this->columnExists($table, $field)) {
+                $json[$field] = $value;
+                unset($data[$field]);
+            }
+        }
+
+        if (!$json) {
+            return $data;
+        }
+
+        $existing = isset($data['jsonData']) ? json_decode((string) $data['jsonData'], true) : [];
+        $data['jsonData'] = json_encode($json + (\is_array($existing) ? $existing : []), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        return $data;
     }
 
     /**

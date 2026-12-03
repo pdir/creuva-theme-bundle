@@ -12,6 +12,7 @@ namespace Pdir\CreuvaThemeBundle\Exporter;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Types\BooleanType;
+use Pdir\CreuvaThemeBundle\Demo\DemoExtensions;
 use Pdir\CreuvaThemeBundle\Design\DesignSettings;
 use Pdir\CreuvaThemeBundle\Design\FaviconResolver;
 use Pdir\CreuvaThemeBundle\Installer\StyleguideInstaller;
@@ -61,8 +62,9 @@ class DemoExporter
      * Fields with IDs of other records.
      */
     private const REFERENCES = [
-        'page' => ['jumpTo', 'overviewPage', 'rootPage', 'pages', 'orderPages', 'reg_jumpTo', 'lost_jumpTo'],
+        'page' => ['jumpTo', 'overviewPage', 'rootPage', 'pages', 'orderPages', 'reg_jumpTo', 'lost_jumpTo', 'pwResetPage', 'creuvaAccountPage', 'creuvaLoginPage'],
         'module' => ['module', 'creuvaNavigation'],
+        'member_group' => ['reg_groups', 'groups'],
         'form' => ['form'],
         'news_archive' => ['news_archives'],
         'calendar' => ['cal_calendar'],
@@ -83,6 +85,7 @@ class DemoExporter
         'form' => 'tl_form',
         'news_archive' => 'tl_news_archive',
         'calendar' => 'tl_calendar',
+        'member_group' => 'tl_member_group',
     ];
 
     /**
@@ -132,12 +135,25 @@ class DemoExporter
 
     private bool $hasStyleguide = false;
 
+    private string $targetDir = '';
+
+    /**
+     * @var array<string, array<string, mixed>> content elements of the theme (header)
+     */
+    private array $themeElements = [];
+
+    /**
+     * @var array<string, mixed>
+     */
+    private array $rootData = [];
+
     public function __construct(
         private readonly Connection $connection,
         private readonly DesignSettings $designSettings,
         #[Autowire(param: 'kernel.project_dir')]
         private readonly string $projectDir,
         private readonly Filesystem $filesystem = new Filesystem(),
+        private readonly DemoExtensions $extensions = new DemoExtensions(),
     ) {
     }
 
@@ -148,14 +164,22 @@ class DemoExporter
     {
         $this->pages = $this->keys = $this->exported = $this->imageSizes = $this->files = $this->counts = $this->warnings = [];
         $this->hasStyleguide = false;
+        $this->targetDir = $targetDir;
+        $this->rootData = [];
+        $this->themeElements = [];
 
-        $root = $this->connection->fetchAssociative("SELECT * FROM tl_page WHERE id = ? AND type IN ('root', 'rootfallback')", [$rootId]);
+        $root =$this->connection->fetchAssociative("SELECT * FROM tl_page WHERE id = ? AND type IN ('root', 'rootfallback')", [$rootId]);
 
         if (false === $root) {
             throw new \InvalidArgumentException(\sprintf('The page ID %d is not a website root.', $rootId));
         }
 
         $this->collectPages($rootId);
+
+        // Keys of the records of demo extensions (e.g. shop configuration, products)
+        foreach ($this->extensions->all() as $extension) {
+            $extension->prepareExport($this, $rootId);
+        }
 
         $definition = ['title' => $title, 'root' => $this->exportRoot($root)];
         $definition += $this->exportLayout($root);
@@ -168,7 +192,7 @@ class DemoExporter
         }
 
         // Modules, forms, news and events referenced by the pages (and by each other)
-        $sections = ['forms' => [], 'news' => [], 'events' => [], 'modules' => []];
+        $sections = ['memberGroups' => [], 'forms' => [], 'news' => [], 'events' => [], 'modules' => []];
 
         while ($pending = $this->getPending()) {
             [$type, $id] = $pending;
@@ -180,10 +204,20 @@ class DemoExporter
                 'form' => $sections['forms'][$key] = $this->exportForm($id),
                 'news_archive' => $sections['news'][$key] = $this->exportNewsArchive($id),
                 'calendar' => $sections['events'][$key] = $this->exportCalendar($id),
+                'member_group' => $sections['memberGroups'][$key] = $this->exportMemberGroup($id),
             };
         }
 
-        $definition += array_filter(['imageSizes' => $this->exportImageSizes()] + $sections);
+        $definition += array_filter(['imageSizes' => $this->exportImageSizes()] + $sections + ['themeElements' => $this->themeElements]);
+
+        // Data of demo extensions, e.g. "isotope: {…}"
+        foreach ($this->extensions->all() as $extension) {
+            $definition += array_filter($extension->export($this, $rootId));
+        }
+
+        // Settings of the website root added by demo extensions (e.g. shop configuration)
+        $definition['root'] = array_filter($definition['root'] + $this->rootData);
+
         $definition['pages'] = $pages;
 
         $definition = $this->exportFiles($definition, $targetDir, (string) $root['language']);
@@ -330,6 +364,17 @@ class DemoExporter
 
             if ('creuva_header' === $module['type']) {
                 $data['header'] = ($data['header'] ?? []) + $this->exportLogo($module);
+
+                // Modules and content elements of the theme on the right of the header
+                // (e.g. account link, cart)
+                $headerModules = array_values(array_filter(array_map(
+                    fn ($id) => str_starts_with((string) $id, 'content-') ? $this->registerThemeElement((int) substr((string) $id, 8)) : $this->registerRecord('module', (int) $id),
+                    $this->unserialize($module['creuvaHeaderModules'] ?? null) ?? [],
+                )));
+
+                if ($headerModules) {
+                    $data['header']['modules'] = $headerModules;
+                }
             }
 
             if ('creuva_brand' === $module['type']) {
@@ -613,6 +658,139 @@ class DemoExporter
     }
 
     /**
+     * Member group (registration, protected pages): only the name, the import
+     * reuses a group with the same name.
+     *
+     * @return array<string, mixed>
+     */
+    private function exportMemberGroup(int $id): array
+    {
+        $this->count('memberGroups');
+
+        return ['name' => (string) $this->connection->fetchOne('SELECT name FROM tl_member_group WHERE id = ?', [$id])];
+    }
+
+    /**
+     * Registers the keys of records of a demo extension ("<type>:<key>" in the
+     * definition), the extension exports the records itself.
+     *
+     * @param array<int, string> $keys ID => key
+     */
+    public function setReferenceKeys(string $type, array $keys): void
+    {
+        foreach ($keys as $id => $key) {
+            $this->keys[$type][$id] = $key;
+            $this->exported[$type][$id] = true;
+        }
+    }
+
+    /**
+     * Unique key for a record of a demo extension, derived from its name.
+     *
+     * @param array<array-key, string> $existing
+     */
+    public function createKey(string $name, array $existing, string $fallback): string
+    {
+        return $this->uniqueKey($this->slug($name) ?: $fallback, $existing);
+    }
+
+    /**
+     * A record in the format of the definition (see cleanRow()), for demo
+     * extensions.
+     *
+     * @param array<string, mixed> $row
+     *
+     * @return array<string, mixed>
+     */
+    public function exportRecord(string $table, array $row): array
+    {
+        return $this->cleanRow($table, $row);
+    }
+
+    /**
+     * Reference of a file ("file:…" in the definition), the file is exported.
+     *
+     * @return string|list<string>|null
+     */
+    public function exportFile(string $uuid): string|array|null
+    {
+        return $this->isUuid($uuid) ? $this->registerFile($uuid) : null;
+    }
+
+    /**
+     * Reference of an image size ("image_size:<key>"), the size is exported.
+     */
+    public function exportImageSize(int $id): string|null
+    {
+        $key = $this->registerImageSize($id);
+
+        return null !== $key ? 'image_size:'.$key : null;
+    }
+
+    /**
+     * Alias of a page of the exported website, null if it is outside.
+     */
+    public function getPageAlias(int $id): string|null
+    {
+        return $this->pages[$id] ?? null;
+    }
+
+    /**
+     * Key of a front end module ("module:<key>"), the module is exported.
+     */
+    public function exportModuleReference(int $id): string|null
+    {
+        return $this->registerRecord('module', $id);
+    }
+
+    public function addWarning(string $warning): void
+    {
+        $this->warnings[] = $warning;
+    }
+
+    /**
+     * Adds settings of the website root to the definition ("root:"), e.g. the
+     * shop configuration of a demo extension.
+     *
+     * @param array<string, mixed> $data
+     */
+    public function addRootData(array $data): void
+    {
+        $this->rootData = $data + $this->rootData;
+    }
+
+    /**
+     * Target directory of the export (demo extensions can add own files there).
+     */
+    public function getTargetDir(): string
+    {
+        return $this->targetDir;
+    }
+
+    public function countRecord(string $type): void
+    {
+        $this->count($type);
+    }
+
+    /**
+     * Fields with references of the exporter and the demo extensions.
+     *
+     * @return array<string, list<string>>
+     */
+    private function getReferenceFields(): array
+    {
+        $fields = self::REFERENCES;
+
+        foreach ($this->extensions->all() as $extension) {
+            foreach ($extension->getExportReferenceFields() as $type => $names) {
+                $fields[$type] = array_values(array_unique([...$fields[$type] ?? [], ...$names]));
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
      * Removes system fields and default values and replaces IDs by references.
      *
      * @param array<string, mixed> $row
@@ -627,6 +805,22 @@ class DemoExporter
 
         foreach ($row as $field => $value) {
             if (\in_array($field, $skip, true) || null === $value || '' === $value) {
+                continue;
+            }
+
+            // Virtual fields (Contao 5.7) are listed like other fields, the importer
+            // stores them in the JSON column again
+            if ('jsonData' === $field) {
+                foreach ((array) json_decode((string) $value, true) as $name => $virtual) {
+                    if (null !== $virtual && '' !== $virtual && [] !== $virtual && !isset($row[$name])) {
+                        $virtual = $this->convertValue($table, (string) $name, $virtual, $row);
+
+                        if (null !== $virtual && '' !== $virtual && [] !== $virtual) {
+                            $data[$name] = $virtual;
+                        }
+                    }
+                }
+
                 continue;
             }
 
@@ -685,7 +879,7 @@ class DemoExporter
             return $this->convertSize($table, $field, $value, $row);
         }
 
-        foreach (self::REFERENCES as $type => $fields) {
+        foreach ($this->getReferenceFields() as $type => $fields) {
             if (\in_array($field, $fields, true)) {
                 return $this->convertReference($type, $table, $field, $value, $row);
             }
@@ -701,7 +895,8 @@ class DemoExporter
             return $file;
         }
 
-        $array = $this->unserialize($value);
+        // Serialized arrays and arrays of virtual fields (jsonData)
+        $array = \is_array($value) ? $value : $this->unserialize($value);
 
         if (\is_array($array)) {
             $files = [];
@@ -715,8 +910,21 @@ class DemoExporter
                 $files[] = $file;
             }
 
-            // Folders are expanded to their files
-            return null !== $files ? array_merge(...array_map(static fn ($f) => (array) $f, $files)) : $this->convertInsertTags($array);
+            if (null !== $files) {
+                // Folders are expanded to their files
+                return array_merge(...array_map(static fn ($f) => (array) $f, $files));
+            }
+
+            // Rows of a wizard (e.g. the order conditions of the Isotope checkout):
+            // reference fields inside are converted as well
+            if ($array && array_is_list($array) && array_filter($array, static fn ($item): bool => \is_array($item) && !array_is_list($item)) === $array) {
+                return array_map(fn (array $item): array => array_map(
+                    fn ($name) => \is_scalar($item[$name]) && '' !== (string) $item[$name] ? $this->convertValue($table, (string) $name, $item[$name], $row) : $this->convertInsertTags($item[$name]),
+                    array_combine(array_keys($item), array_keys($item)),
+                ), $array);
+            }
+
+            return $this->convertInsertTags($array);
         }
 
         return \is_string($value) ? $this->convertInsertTags($value) : $value;
@@ -730,6 +938,14 @@ class DemoExporter
     private function convertReference(string $type, string $table, string $field, mixed $value, array $row): string|array|null
     {
         $ids = $this->unserialize($value);
+
+        // Comma separated IDs (e.g. Isotope fields), exported as {csv: [...]}
+        if (\is_string($value) && preg_match('/^\d+(,\d+)+$/', $value)) {
+            $references = $this->convertReference($type, $table, $field, serialize(explode(',', $value)), $row);
+
+            return $references ? ['csv' => $references] : null;
+        }
+
         $multiple = \is_array($ids);
         $references = [];
 
@@ -750,7 +966,7 @@ class DemoExporter
                 continue;
             }
 
-            $key = $this->registerRecord($type, $id);
+            $key = isset(self::REFERENCE_TABLES[$type]) ? $this->registerRecord($type, $id) : ($this->keys[$type][$id] ?? null);
 
             if (null === $key) {
                 $this->warnings[] = \sprintf('%s.%s refers to the missing %s ID %d and has been removed.', $table, $field, $type, $id);
@@ -792,6 +1008,24 @@ class DemoExporter
         $name = (string) ($row['alias'] ?? '') ?: (string) ($row['name'] ?? '') ?: (string) ($row['title'] ?? '');
 
         return $this->keys[$type][$id] = $this->uniqueKey($this->slug($name) ?: $type.'-'.$id, $this->keys[$type] ?? []);
+    }
+
+    /**
+     * Exports a content element of the theme (ptable tl_theme), returns its
+     * reference "content:<key>".
+     */
+    private function registerThemeElement(int $id): string|null
+    {
+        $row = $this->connection->fetchAssociative("SELECT * FROM tl_content WHERE id = ? AND ptable = 'tl_theme'", [$id]);
+
+        if (false === $row) {
+            return null;
+        }
+
+        $key = $this->uniqueKey($this->slug((string) $row['type']) ?: 'element-'.$id, array_keys($this->themeElements));
+        $this->themeElements[$key] = $this->cleanRow('tl_content', $row);
+
+        return 'content:'.$key;
     }
 
     /**

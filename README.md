@@ -104,6 +104,10 @@ mit `--dns` oder `--language` auf eine andere Domain bzw. Sprache legen):
 | Portfolio / Studio | `creuva:install --demo=portfolio` | Fotografen, Architekten, Kreativstudios |
 | Sportverein | `creuva:install --demo=sportverein` | Fußball- und Sportvereine, Verbände |
 
+Erweiterungen des Themes bringen eigene Demos mit, z. B. der Creuva Shop
+(`pdir/creuva-isotope-bundle`, `creuva:install --demo=shop`). Sie erscheinen auch in der
+Demo-Auswahl im Backend (siehe [Demo-Erweiterungen](#demo-erweiterungen-z-b-creuva-shop)).
+
 `creuva:install --demo` importiert die Demo „Standard / Creative“:
 
 - **Seiten:** Startseite, Leistungen (Webdesign, Entwicklung, Beratung), Projekte mit
@@ -156,6 +160,9 @@ vendor/bin/contao-console creuva:styleguide --root=1 --replace   # nach einem Th
 
 Eine Demo installiert den Styleguide mit `styleguide: true` gleich mit. Im Footer lässt er
 sich über den Alias `styleguide` verlinken.
+
+Erweiterungen hängen eigene Abschnitte unten an (z. B. der Creuva Shop mit Produktliste,
+Filter und Warenkorb, wenn die Website eine Shop-Konfiguration hat).
 
 Die Demo verwendet ausschließlich Core-Elemente, Creuva-Elemente und Templatevarianten
 und läuft deshalb unter Contao 5.7 und 6 identisch. Die Definition liegt in
@@ -412,7 +419,8 @@ Formular `creuva:export` aus. Darunter stehen alle Exporte aus `var/exports` mit
 Anzahl der Dateien und Größe; sie lassen sich als ZIP herunterladen und löschen. Das ZIP wird
 beim Download erzeugt (`Exporter/ZipWriter`, mit `ZipArchive` oder ohne die PHP-Erweiterung
 „zip“) und danach wieder gelöscht. Eigene Tabellen anderer Erweiterungen sind nicht Teil des
-Exports; für den Umzug einer kompletten Website ein Datenbank-Backup verwenden.
+Exports, außer bei Demo-Erweiterungen wie dem Creuva Shop (Produkte, Versand, Zahlung …); für
+den Umzug einer kompletten Website ein Datenbank-Backup verwenden.
 
 - Header-Button, Logos, Marke (Claim, Social-Media-Links) und Footer-Spalten werden aus den
   Creuva-Modulen des Seitenlayouts übernommen, Logo-Höhe, Farbschema, Variante, Typografie und
@@ -427,7 +435,43 @@ Exports; für den Umzug einer kompletten Website ein Datenbank-Backup verwenden.
   anderen IDs (`{{insert_module::3}}`, `{{file::…}}`) und die Elemente „Inhaltselement“ und
   „Artikel“ (Verweise) lassen sich nicht übertragen; der Command listet sie als Warnung auf.
 - Empfänger-Adressen von Formularen werden nicht exportiert.
+- Mitgliedergruppen (Registrierung, geschützte Seiten) werden nur mit ihrem Namen exportiert
+  (`memberGroups:`); der Import verwendet eine vorhandene Gruppe gleichen Namens.
 - Mit `--force` wird ein vorhandener Export gleichen Namens ersetzt.
+
+### Demo-Erweiterungen (z. B. Creuva Shop)
+
+Andere Bundles können die Demos um eigene Daten erweitern, z. B. der Creuva Shop um
+Produkte, Versand- und Zahlungsarten. Dazu registrieren sie einen Service, der
+`Pdir\CreuvaThemeBundle\Demo\DemoExtensionInterface` implementiert (Basisklasse
+`AbstractDemoExtension`). Er wird über das Tag `creuva.demo_extension` automatisch erkannt
+(Autoconfiguration) und kann:
+
+- eigene Demo-Ordner mitbringen (`getDemoDirectories()`, z. B. `shop` → `--demo=shop`)
+- einen eigenen Abschnitt der `demo.yaml` importieren (`supports()`, `importData()`,
+  `finishImport()`) und eigene Verweistypen auflösen (`getReferenceTypes()`, z. B.
+  `iso_config:standard`); Datensätze registriert er mit `DemoImporter::addReference()`
+- seinen Abschnitt wieder exportieren (`getExportReferenceFields()`, `prepareExport()`, `export()`)
+- einen Abschnitt im Styleguide anlegen (`getStyleguideDirectory()` mit einer
+  `styleguide.yaml`, `prepareStyleguide()`)
+
+Für alle Demos gilt außerdem:
+
+```yaml
+memberGroups:
+  kunden: { name: 'Kunden' }      # vorhandene Gruppe gleichen Namens wird verwendet
+themeElements:
+  cart: { type: 'iso_cart', customTpl: 'content_element/iso_cart/creuva_header' }   # Inhaltselement im Theme
+header:
+  modules: [konto-link, 'content:cart']   # Header-Aktionen: Demo-Module und Inhaltselemente des Themes
+modules:
+  konto-link: { name: 'Konto-Link', type: 'creuva_account_link', creuvaLoginPage: 'page:anmelden', creuvaAccountPage: 'page:konto' }
+  registrierung: { type: 'registration', reg_groups: ['member_group:kunden'] }
+  liste: { type: 'iso_productlist', iso_config_ids: { csv: ['iso_config:standard'] } }   # kommagetrennte IDs
+```
+
+Felder ohne eigene Datenbankspalte (z. B. die Einstellungen der Isotope-Elemente) landen in
+`jsonData`.
 
 ### Inhalte zurücksetzen
 
@@ -564,6 +608,15 @@ Artikel und Module (siehe [CSS-Klassen im CSS Style Selector](#css-klassen-im-cs
 | Creuva › Hero | Einstiegsbereich mit Dachzeile, Überschrift + hervorgehobenem Teil, Text, zwei Buttons, Bild in mehreren Formen (*Organisch* mit Maske, *Abgerundet* als ganzes Bild mit Schatten und Akzentform dahinter, *Bild unverändert*, *Bild unverändert mit Akzentform* ohne Schatten und Beschnitt, ideal für freigestellte Bilder mit transparentem Hintergrund, und *Vollbild*) und Badge als kleine Karte auf dem Bild (Bild und Text optional, siehe [Hero-Badge](#hero-badge)) |
 | Creuva › Creuva Header | Logo, Hauptnavigation (mit Dropdowns), CTA-Button, mobiles Menü |
 | Creuva › Creuva Marke | Logo, Claim, Social-Media-Links (Plattform wird anhand der URL erkannt) |
+| Creuva › Creuva Konto-Link | Personen-Symbol für den Header: führt Besucher zur *Anmeldeseite* und angemeldete Mitglieder zur *Kontoseite*, optional mit Vornamen bzw. „Anmelden“ |
+
+### Header-Aktionen (Konto-Link, Warenkorb)
+
+Im Modul „Creuva Header“ wählt *Header-Aktionen › Module rechts im Header* kleine Module und
+Inhaltselemente des Themes aus, die neben Suche und CTA-Button stehen, z. B. den
+„Creuva Konto-Link“ oder den Warenkorb eines Shops. Auf dem Smartphone bleiben sie neben dem
+Menü-Button sichtbar. Inhaltselemente des Themes (Theme › Inhaltselemente) erscheinen in der
+Auswahl als „Element“; die Reihenfolge lässt sich per Ziehen ändern.
 
 ### Hero-Badge
 
@@ -877,6 +930,18 @@ Alle Templates sind Twig-Templates und lassen sich wie gewohnt in `templates/`
 {% extends '@Contao/content_element/creuva_hero.html.twig' %}
 ```
 
+Erweiterungen binden ihr CSS und JavaScript über die Blöcke `creuva_stylesheets` und
+`creuva_scripts` des Seitenlayouts ein (vor den eigenen Stylesheets des Layouts):
+
+```twig
+{% extends '@Contao/page/layout/creuva.html.twig' %}
+
+{% block creuva_stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('mein-bundle.css', 'mein_bundle') }}">
+{% endblock %}
+```
+
 ## Farbschemen
 
 Die Farbschemen sind in `config/color-schemes.json` gepflegt – die Datei ist die einzige
@@ -1078,7 +1143,7 @@ contao/languages/  Übersetzungen (de, en)
 contao/templates/  Twig-Templates (Seitenlayout, Elemente, Templatevarianten, Module, Komponenten)
 demo/              Demo-Definitionen (demo.yaml) und Demo-Dateien
 public/            gebaute Assets → /bundles/creuvatheme/
-src/               PHP (Bundle, Manager-Plugin, Controller, DCA-Listener, Installer + Befehle creuva:install, creuva:reset, creuva:styleguide, creuva:css-styles)
+src/               PHP (Bundle, Manager-Plugin, Controller, DCA-Listener, Installer + Befehle creuva:install, creuva:reset, creuva:styleguide, creuva:css-styles, Schnittstelle für Demo-Erweiterungen)
 styleguide/        Styleguide-Definition (styleguide.yaml) und Dateien
 theme-idee/        Konzept und Entwürfe
 ```

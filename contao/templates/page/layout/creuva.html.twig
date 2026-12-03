@@ -69,7 +69,11 @@
         <link rel="icon" href="/favicon.ico" sizes="32x32">
         <link rel="icon" href="{{ asset(favicon_svg) }}" type="image/svg+xml">
     {% endif %}
-    <link rel="stylesheet" href="{{ asset('creuva.css', 'creuva_theme') }}">
+    {# Extensions of the theme (e.g. the Creuva shop) add their stylesheet here,
+       before the own stylesheets of the page layout #}
+    {% block creuva_stylesheets %}
+        <link rel="stylesheet" href="{{ asset('creuva.css', 'creuva_theme') }}">
+    {% endblock %}
     {# Own stylesheets of the page layout (individual adjustments) #}
     {% for stylesheet in creuva_stylesheets(layout|default(null)) %}
         <link rel="stylesheet" href="{{ asset(stylesheet) }}">
@@ -167,5 +171,8 @@
     <!-- indexer::continue -->
 
     {# At the end of the page, nothing above waits for it (runs on DOMContentLoaded) #}
-    <script src="{{ asset('creuva.js', 'creuva_theme') }}" defer></script>
+    {# Extensions of the theme add their scripts here #}
+    {% block creuva_scripts %}
+        <script src="{{ asset('creuva.js', 'creuva_theme') }}" defer></script>
+    {% endblock %}
 {% endblock %}

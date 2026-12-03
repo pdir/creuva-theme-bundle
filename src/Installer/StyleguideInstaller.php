@@ -13,6 +13,7 @@ namespace Pdir\CreuvaThemeBundle\Installer;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
+use Pdir\CreuvaThemeBundle\Demo\DemoExtensions;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -21,6 +22,9 @@ use Symfony\Component\Yaml\Yaml;
  * website, independent of the demo. Its modules, form and news archive are
  * prefixed with "Styleguide – ", its files are copied to
  * files/creuva-demo/styleguide.
+ *
+ * Demo extensions can add an own section (articles of their styleguide.yaml at
+ * the end of the page, e.g. the shop elements of the Creuva Isotope bundle).
  */
 class StyleguideInstaller
 {
@@ -33,6 +37,7 @@ class StyleguideInstaller
     public function __construct(
         private readonly Connection $connection,
         private readonly DemoImporter $demoImporter,
+        private readonly DemoExtensions $extensions = new DemoExtensions(),
     ) {
     }
 
@@ -73,6 +78,8 @@ class StyleguideInstaller
 
             $this->demoImporter->importModules($definition, $themeId);
             $this->demoImporter->importContent($definition);
+
+            $this->installExtensions($pages[self::ALIAS], $rootId, $themeId, $language);
 
             return ['pageId' => $pages[self::ALIAS], 'warnings' => $this->demoImporter->getWarnings()];
         });
@@ -128,6 +135,28 @@ class StyleguideInstaller
 
             $pages = array_map(static fn ($id) => (string) $id === (string) $oldId ? (string) $newId : $id, $pages);
             $this->connection->update('tl_module', ['pages' => serialize($pages)], ['id' => $module['id']]);
+        }
+    }
+
+    /**
+     * Sections of the demo extensions: their modules and the articles below the
+     * articles of the theme (files in files/creuva-demo/styleguide/<name>).
+     */
+    private function installExtensions(int $pageId, int $rootId, int $themeId, string $language): void
+    {
+        foreach ($this->extensions->all() as $extension) {
+            $dir = $extension->getStyleguideDirectory();
+
+            if (null === $dir || !is_file($dir.'/styleguide.yaml') || !$extension->prepareStyleguide($this->demoImporter, $rootId)) {
+                continue;
+            }
+
+            $definition = Yaml::parseFile($dir.'/styleguide.yaml');
+
+            $this->demoImporter->prepareDirectory($dir, self::FILES_FOLDER.'/'.($definition['name'] ?? 'extension'), $definition, $language, false);
+            $this->demoImporter->importImageSizes($definition, $themeId, true);
+            $this->demoImporter->importModules($definition, $themeId);
+            $this->demoImporter->importArticlesInto($pageId, $definition['articles'] ?? [], self::ALIAS);
         }
     }
 
