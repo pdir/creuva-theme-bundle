@@ -1050,7 +1050,9 @@ Proprietär – © pdir GmbH, siehe [LICENSE](LICENSE).
 ### Lizenz aktivieren (ohne Copyright-Link)
 
 Mit einer gekauften Lizenz entfällt der Link „powered by contao-themes.net“. Die Lizenz gilt
-für eine Domain und alle ihre Subdomains und läuft nicht ab.
+für eine Domain und alle ihre Subdomains und läuft nicht ab. Bestellen lässt sie sich über
+den Button *Lizenz bestellen* oben rechts auf der Seite *Layout › Creuva*
+(https://contao-themes.net/s/products/creuva-contao-theme).
 
 1. Im Backend *Layout › Creuva › Lizenz* den Startpunkt wählen und *Lizenz aktivieren*
    klicken. Ohne Domain im Startpunkt die gekaufte Domain angeben.
