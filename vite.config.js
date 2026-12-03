@@ -68,6 +68,8 @@ export default defineConfig(({ mode }) => ({
       input: {
         creuva: resolve(import.meta.dirname, 'assets/js/creuva.js'),
         backend: resolve(import.meta.dirname, 'assets/js/backend.js'),
+        // Inlined into the maintenance page, see src/Maintenance/MaintenancePage.php
+        maintenance: resolve(import.meta.dirname, 'assets/scss/maintenance.scss'),
       },
       output: {
         entryFileNames: '[name].js',

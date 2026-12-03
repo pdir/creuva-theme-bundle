@@ -968,6 +968,62 @@ JavaScript bleibt die Seite hell. Im Style-Switcher heißt die Option „System�
   Slider-Steuerung und Hintergründe. Links im Text erscheinen mit ihrer Adresse, Akkordeons sind
   aufgeklappt, Karten und Bilder werden nicht über Seiten getrennt.
 
+## Wartungsseite
+
+Im Wartungsmodus zeigt Creuva statt der Contao-Seite eine eigene Wartungsseite im Design der
+Website. Sie enthält das Logo aus dem Creuva-Header-Modul des Seitenlayouts (sonst den
+Seitentitel des Startpunkts) und ein Badge „Wartungsarbeiten“. Die Überschrift hat einen
+hervorgehobenen Teil, dazu kommen ein kurzer Text, ein animierter Fortschrittsbalken und zwei
+ineinandergreifende Zahnräder. Die Seite hat einen Button „Erneut versuchen“ und, falls
+hinterlegt, die E-Mail-Adresse des Startpunkts (verschlüsselt wie bei Contao). Sie übernimmt
+Farbschema, eigene Farben, Farbmodus (auch „System“), Typografie, Eckenradius und Logohöhe aus
+Seitenlayout und Startpunkt. Bei „Bewegung reduzieren“ steht alles still.
+
+Die Seite gilt für beide Wartungsmodi von Contao:
+
+- **Wartungsmodus des Startpunkts** (Seitenstruktur › Startpunkt › Wartungsmodus): wird bei
+  jedem Aufruf in der Sprache des Startpunkts erzeugt
+- **Systemweiter Wartungsmodus** (`contao:maintenance-mode enable`, auch der Contao Manager bei
+  Updates): wird einmalig auf der Konsole in `var/maintenance.html` geschrieben. Verwendet wird
+  der erste veröffentlichte Startpunkt (ohne Domain bzw. Sprach-Fallback zuerst). Das CSS ist
+  eingebettet, damit die Seite auch funktioniert, während `vendor/` aktualisiert wird.
+
+Websites ohne das Creuva-Seitenlayout (`page/layout/creuva`) behalten die Wartungsseite von
+Contao.
+
+### Texte der Wartungsseite anpassen
+
+Die Texte stehen in `contao/languages/*/default.php` des Bundles (`MSC.creuvaMaintenance*`). Sie
+lassen sich wie alle Contao-Labels in der Installation überschreiben, ohne das Bundle zu ändern.
+Dazu die Datei `contao/languages/de/default.php` im Projektordner anlegen (nicht in `templates/`,
+für Englisch `contao/languages/en/default.php`) und nur die gewünschten Texte eintragen:
+
+```php
+<?php
+
+// contao/languages/de/default.php der Installation
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceBadge'] = 'Kurze Pause';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceTitle'] = 'Wir sind gleich %s.';     // %s = hervorgehobener Teil
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceHighlight'] = 'wieder für Sie da';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceText'] = 'Wir spielen gerade ein Update ein. Ab etwa 14 Uhr ist die Website wieder erreichbar.';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceReload'] = 'Seite neu laden';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceContact'] = 'Dringend? %s';          // %s = E-Mail-Adresse des Startpunkts
+```
+
+Ohne `%s` in der Überschrift entfällt die Hervorhebung, ohne `%s` im Kontakttext die E-Mail-Adresse.
+Die Texte sind reiner Text (kein HTML). Danach den Cache leeren (`contao-console cache:clear`).
+Beim systemweiten Wartungsmodus wird die Seite beim Aktivieren erzeugt. Nach einer Textänderung
+muss man ihn deshalb erneut aktivieren (`contao-console contao:maintenance-mode enable`).
+
+Ganz eigene Inhalte sind über eine Seite vom Typ „503 Dienst nicht verfügbar“ im Startpunkt
+möglich. Ist sie veröffentlicht, zeigt Contao im Wartungsmodus des Startpunkts sie statt dieser
+Wartungsseite an, mit dem normalen Seitenlayout (inkl. Header und Navigation). Für den
+systemweiten Wartungsmodus wird sie nicht verwendet.
+
+Umsetzung: `contao/templates/error/service_unavailable.html.twig`,
+`src/Maintenance/MaintenancePage.php`, Styles in `assets/scss/maintenance.scss` und
+`components/_maintenance.scss` (eigener Build-Einstieg → `public/maintenance.css`).
+
 ## Eigenes CSS
 
 Sämtliche Creuva-Styles liegen in CSS-Cascade-Layern (`creuva.*`). Eigene Styles

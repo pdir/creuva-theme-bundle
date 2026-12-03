@@ -1,0 +1,356 @@
+@use '../mixins' as *;
+
+// Maintenance page: logo, badge with a pulsing dot, headline with a highlighted
+// part, an indeterminate progress bar and two meshing gears on a slowly
+// turning orbit, in front of drifting color blobs. Colors from the color
+// scheme, light and dark mode, all motion stops with "reduce motion".
+@layer creuva.components {
+  .c-maintenance {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    padding: var(--space-m) var(--gutter);
+  }
+
+  // Background: two blurred color blobs and a fine dot grid
+  .c-maintenance__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      width: min(70vmax, 60rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.55;
+      animation: c-maintenance-drift 22s ease-in-out infinite alternate;
+    }
+
+    &::before {
+      top: -30%;
+      right: -20%;
+      background: var(--c-accent-blob);
+    }
+
+    &::after {
+      bottom: -35%;
+      left: -25%;
+      background: color-mix(in srgb, var(--c-accent) 14%, var(--c-bg));
+      animation-delay: -11s;
+      animation-direction: alternate-reverse;
+    }
+  }
+
+  .c-maintenance__grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(color-mix(in srgb, var(--c-text) 14%, transparent) 1px, transparent 1px);
+    background-size: 1.75rem 1.75rem;
+    mask-image: radial-gradient(ellipse at center, #000 10%, transparent 70%);
+  }
+
+  .c-maintenance__header,
+  .c-maintenance__footer {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+  }
+
+  .c-maintenance__logo {
+    display: block;
+    width: auto;
+    height: calc(var(--logo-height) * 1.15);
+  }
+
+  .c-maintenance__brand {
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .c-maintenance__main {
+    display: grid;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-l);
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-block: var(--space-l);
+
+    @media (min-width: 56rem) {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+    }
+  }
+
+  .c-maintenance__content {
+    max-width: 38rem;
+    animation: c-maintenance-rise 0.9s var(--ease-out) both;
+  }
+
+  // Badge with a pulsing status dot
+  .c-maintenance__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    margin-bottom: var(--space-m);
+    padding: 0.45em 1em 0.45em 0.8em;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--c-surface) 80%, transparent);
+    backdrop-filter: blur(8px);
+    color: var(--c-text);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .c-maintenance__dot {
+    position: relative;
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+    background: var(--c-accent);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: inherit;
+      animation: c-maintenance-ping 1.8s var(--ease-out) infinite;
+    }
+  }
+
+  .c-maintenance__title {
+    margin-bottom: var(--space-m);
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+
+    em {
+      position: relative;
+      font-style: normal;
+      color: var(--c-accent-text);
+      white-space: nowrap;
+
+      // Hand-drawn underline
+      &::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: -0.12em;
+        left: 0;
+        height: 0.28em;
+        background: currentColor;
+        opacity: 0.35;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 9c40-6 90-8 196-4' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+        transform-origin: left;
+        animation: c-maintenance-draw 1.2s 0.6s var(--ease-out) both;
+      }
+    }
+  }
+
+  :root[data-typography='editorial'] .c-maintenance__title em {
+    font-style: italic;
+  }
+
+  .c-maintenance__text {
+    margin-bottom: var(--space-l);
+    color: var(--c-text-muted);
+    font-size: var(--fs-large);
+  }
+
+  // Indeterminate progress bar
+  .c-maintenance__progress {
+    position: relative;
+    height: 0.375rem;
+    max-width: 22rem;
+    margin-bottom: var(--space-l);
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--c-surface-muted);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      width: 40%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--c-primary), var(--c-accent));
+      animation: c-maintenance-progress 2.4s ease-in-out infinite;
+    }
+  }
+
+  .c-maintenance__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+  }
+
+  .c-maintenance__button {
+    @include button-base;
+    @include button-primary;
+  }
+
+  .c-maintenance__contact {
+    margin: 0;
+    color: var(--c-text-muted);
+    font-size: var(--fs-small);
+
+    a {
+      font-weight: 600;
+    }
+  }
+
+  // Illustration: meshing gears on a turning orbit
+  .c-maintenance__visual {
+    position: relative;
+    width: min(100%, 26rem);
+    margin-inline: auto;
+    animation: c-maintenance-rise 0.9s 0.15s var(--ease-out) both;
+
+    svg {
+      width: 100%;
+      overflow: visible;
+    }
+
+    @media (max-width: 55.99rem) {
+      order: -1;
+      width: min(60%, 15rem);
+    }
+  }
+
+  .c-maintenance__disc {
+    fill: var(--c-accent-soft);
+  }
+
+  .c-maintenance__orbit {
+    fill: none;
+    stroke: var(--c-border);
+    stroke-width: 2;
+    stroke-dasharray: 2 10;
+    stroke-linecap: round;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: c-maintenance-spin 60s linear infinite;
+  }
+
+  .c-maintenance__satellite {
+    fill: var(--c-accent);
+    stroke: none;
+  }
+
+  .c-maintenance__gear {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: c-maintenance-spin 16s linear infinite;
+
+    .c-maintenance__teeth {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 16;
+    }
+
+    .c-maintenance__body {
+      fill: currentColor;
+    }
+
+    .c-maintenance__hole {
+      fill: var(--c-accent-soft);
+    }
+  }
+
+  .c-maintenance__gear--large {
+    color: var(--c-primary);
+  }
+
+  // In the dark mode primary and accent are the same, the large gear takes the
+  // lightened primary color of the surfaces in the primary color instead
+  :root[data-theme='dark'] .c-maintenance__gear--large {
+    color: var(--scheme-dark-primary, color-mix(in srgb, var(--c-accent) 55%, var(--c-bg)));
+  }
+
+  .c-maintenance__gear--small {
+    color: var(--c-accent);
+    animation-duration: 8s;
+    animation-direction: reverse;
+  }
+
+  .c-maintenance__spark {
+    fill: var(--c-accent);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: c-maintenance-twinkle 3s ease-in-out infinite;
+
+    &:nth-of-type(2) {
+      fill: var(--c-primary);
+      animation-delay: -1s;
+    }
+
+    &:nth-of-type(3) {
+      animation-delay: -2s;
+    }
+  }
+
+  .c-maintenance__footer {
+    color: var(--c-text-muted);
+    font-size: var(--fs-small);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  @keyframes c-maintenance-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes c-maintenance-drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(-8%, 10%) scale(1.15); }
+  }
+
+  @keyframes c-maintenance-ping {
+    0% { opacity: 0.7; transform: scale(1); }
+    80%, 100% { opacity: 0; transform: scale(2.8); }
+  }
+
+  @keyframes c-maintenance-progress {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(250%); }
+  }
+
+  @keyframes c-maintenance-twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.6) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1) rotate(45deg); }
+  }
+
+  @keyframes c-maintenance-rise {
+    from { opacity: 0; transform: translateY(1.5rem); }
+  }
+
+  @keyframes c-maintenance-draw {
+    from { transform: scaleX(0); }
+  }
+
+  // No motion at all (the reset only shortens animations, which would make the
+  // endless ones flicker)
+  @media (prefers-reduced-motion: reduce) {
+    .c-maintenance *,
+    .c-maintenance *::before,
+    .c-maintenance *::after {
+      animation: none !important;
+    }
+  }
+}

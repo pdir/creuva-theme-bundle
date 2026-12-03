@@ -17,6 +17,7 @@ use Pdir\CreuvaThemeBundle\Design\FaviconResolver;
 use Pdir\CreuvaThemeBundle\Design\StylesheetResolver;
 use Pdir\CreuvaThemeBundle\Image\GalleryImages;
 use Pdir\CreuvaThemeBundle\License\LicenseManager;
+use Pdir\CreuvaThemeBundle\Maintenance\MaintenancePage;
 use Pdir\CreuvaThemeBundle\OpenGraph\OpenGraph;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
@@ -31,6 +32,7 @@ class CreuvaExtension extends AbstractExtension
         private readonly FaviconResolver $faviconResolver,
         private readonly OpenGraph $openGraph,
         private readonly LicenseManager $licenseManager,
+        private readonly MaintenancePage $maintenancePage,
     ) {
     }
 
@@ -52,6 +54,8 @@ class CreuvaExtension extends AbstractExtension
             new TwigFunction('creuva_open_graph', $this->openGraph->resolve(...)),
             // Usage: {% if not creuva_licensed(page) %} → "powered by" link (LICENSE, section 2)
             new TwigFunction('creuva_licensed', $this->licenseManager->isLicensed(...)),
+            // Usage: {% set maintenance = creuva_maintenance() %} → null without the Creuva layout
+            new TwigFunction('creuva_maintenance', $this->maintenancePage->resolve(...)),
         ];
     }
 

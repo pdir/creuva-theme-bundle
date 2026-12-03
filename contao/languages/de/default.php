@@ -78,3 +78,11 @@ $GLOBALS['TL_LANG']['MSC']['creuvaSearchTip3'] = 'Probieren Sie ein Wort mit äh
 $GLOBALS['TL_LANG']['MSC']['creuvaMatchKickoff'] = 'Anstoß';
 $GLOBALS['TL_LANG']['MSC']['creuvaMatchVersus'] = 'gegen';
 $GLOBALS['TL_LANG']['MSC']['creuvaMatchTo'] = 'zu';
+
+// Maintenance page (error/service_unavailable); "%s" in the title is the highlighted part
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceBadge'] = 'Wartungsarbeiten';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceTitle'] = 'Wir schrauben gerade an %s.';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceHighlight'] = 'der Website';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceText'] = 'Gerade laufen Wartungsarbeiten. In Kürze ist alles wieder erreichbar. Vielen Dank für Ihre Geduld!';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceReload'] = 'Erneut versuchen';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceContact'] = 'Fragen? Schreiben Sie uns: %s';
