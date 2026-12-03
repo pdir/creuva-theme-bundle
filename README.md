@@ -642,7 +642,9 @@ der Managed Edition (Event-Liste mit Datums-Badge, Event-Leser, Monats- und Mini
 Event-Menü, FAQ-Liste, -Seite und -Leser, Newsletter-Anmeldung, -Liste und -Leser, Kommentare,
 Listing) und die Elemente des
 Theme Components Bundles 2.0 (Contentbox, Teaserbox, Preisbox, Feature-Element, Simplebox,
-Icon-Tile, Modal).
+Icon-Tile, Modal). Tabellen im Fließtext (Text-Element, Editor) erscheinen offen mit Zeilenlinien und
+kleinem Tabellenkopf, ohne Rahmen, damit sie auch in Karten passen; für eigenständige Tabellen mit
+Rahmen das Element „Tabelle“ verwenden.
 
 ### Templatevarianten
 

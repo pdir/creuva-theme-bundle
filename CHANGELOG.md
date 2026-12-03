@@ -18,6 +18,7 @@ Types of changes
 - [Added] Demo definitions: content elements of the theme (`themeElements`, `content:<key>`, e.g. in the header actions), member groups (`memberGroups`, `member_group:<key>`, an existing group with the same name is reused), comma separated references (`{csv: […]}`) and virtual fields stored in `jsonData`
 - [Added] Export: member groups, the pages of the fields `pwResetPage`, `creuvaAccountPage` and `creuvaLoginPage`, references inside rows of wizards and the data of demo extensions
 - [Added] Page layout: Twig blocks `creuva_stylesheets` and `creuva_scripts` for the assets of extensions
+- [Added] Tables in the running text of text elements are styled: open table with row lines and a small muted head, also inside cards
 
 ## [1.3.0](https://github.com/pdir/creuva-theme-bundle/tree/1.3.0) – 2026-12-02
 

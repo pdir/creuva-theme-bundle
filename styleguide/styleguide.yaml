@@ -221,7 +221,7 @@ pages:
                   - type: text
                     cssID: u-card
                     headline: { unit: 'h3', value: 'Fließtext' }
-                    text: '<p class="u-lead">Einleitung mit der Klasse u-lead.</p><p>Moderner, gut lesbarer Fließtext mit <strong>fetter</strong> und <em>kursiver</em> Auszeichnung, <mark>Markierung</mark>, <code>Inline-Code</code> und einem <a href="#sg-typografie">Link im Text</a>.</p>'
+                    text: '<p class="u-lead">Einleitung mit der Klasse u-lead.</p><p>Moderner, gut lesbarer Fließtext mit <strong>fetter</strong> und <em>kursiver</em> Auszeichnung, <mark>Markierung</mark>, <code>Inline-Code</code> und einem <a href="#sg-typografie">Link im Text</a>.</p><table><thead><tr><th>Paket</th><th>Laufzeit</th><th>Preis</th></tr></thead><tbody><tr><td>Basis</td><td>monatlich</td><td>19 €</td></tr><tr><td>Profi</td><td>jährlich</td><td>190 €</td></tr></tbody></table>'
                   - type: element_group
                     cssID: u-card
                     children:
