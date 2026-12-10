@@ -399,11 +399,19 @@ class DemoImporter
         $i = 0;
 
         foreach ($definition['themeElements'] ?? [] as $key => $element) {
+            // Nested elements, e.g. the announcements of an announcement bar
+            $children = $element['children'] ?? [];
+            unset($element['children']);
+
             if (null === ($data = $this->resolveRow($element))) {
                 continue;
             }
 
             $this->refs['content'][(string) $key] = $this->insert('tl_content', $data + ['pid' => $themeId, 'ptable' => 'tl_theme', 'sorting' => ++$i * 128]);
+
+            if ($children) {
+                $this->importElements($children, $this->refs['content'][(string) $key], 'tl_content');
+            }
         }
     }
 

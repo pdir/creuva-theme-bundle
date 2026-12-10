@@ -38,6 +38,11 @@ $GLOBALS['TL_LANG']['tl_content']['creuvaSliderArrows'] = ['Navigationspfeile', 
 $GLOBALS['TL_LANG']['tl_content']['creuvaSliderDots'] = ['Punkte', 'Einen Punkt pro Element unter dem Slider anzeigen.'];
 $GLOBALS['TL_LANG']['tl_content']['creuvaSliderThumbs'] = ['Thumbnails', 'Vorschaubilder unter dem Slider anzeigen (aus dem ersten Bild jedes Elements), z. B. für eine Bildergalerie.'];
 $GLOBALS['TL_LANG']['tl_content']['creuva_logos_legend'] = 'Darstellung';
+$GLOBALS['TL_LANG']['tl_content']['creuva_announcement_legend'] = 'Hinweisleiste';
+$GLOBALS['TL_LANG']['tl_content']['creuvaAnnouncementStyle'] = ['Farbe', 'Fläche der Leiste in den Farben des Farbschemas.'];
+$GLOBALS['TL_LANG']['tl_content']['creuvaAnnouncementStyle_options'] = ['primary' => 'Primär (dunkel)', 'accent' => 'Akzent', 'muted' => 'Hellgrau'];
+$GLOBALS['TL_LANG']['tl_content']['creuvaAnnouncementInterval'] = ['Wechsel nach (Sekunden)', 'Bei mehreren Hinweisen: Anzeigedauer eines Hinweises (Standard: 6). 0 = nur über die Pfeile. Bei Mauszeiger oder Tastaturfokus auf der Leiste und mit „Bewegung reduzieren“ wechselt nichts automatisch.'];
+$GLOBALS['TL_LANG']['tl_content']['creuvaAnnouncementDismissible'] = ['Schließbar', 'Zeigt ein Kreuz zum Ausblenden. Der Browser merkt sich das, bis sich der Text der Hinweise ändert.'];
 $GLOBALS['TL_LANG']['tl_content']['creuva_page_header_legend'] = 'Darstellung';
 $GLOBALS['TL_LANG']['tl_content']['creuvaPageHeaderWidth'] = ['Breite', 'Volle Breite: von Rand zu Rand des Fensters, ohne Abstand zum Header, wenn das Element als Erstes im Artikel steht. Inhaltsbreite: so breit wie der Inhalt, mit abgerundeten Ecken.'];
 $GLOBALS['TL_LANG']['tl_content']['creuvaPageHeaderWidth_options'] = ['full' => 'Volle Breite', 'content' => 'Inhaltsbreite'];

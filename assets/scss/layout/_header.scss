@@ -20,6 +20,18 @@ $nav-breakpoint: 64rem;
     }
   }
 
+  // Layout setting "Header background" (data-header on <html>): the header as
+  // a surface of its own; without the setting it has the page background
+  :root[data-header='surface'] .l-header {
+    border-bottom: 1px solid var(--c-border);
+    background: color-mix(in srgb, var(--c-surface) 92%, transparent);
+  }
+
+  :root[data-header='muted'] .l-header {
+    border-bottom: 1px solid color-mix(in srgb, var(--c-border) 60%, transparent);
+    background: color-mix(in srgb, var(--c-surface-muted) 92%, transparent);
+  }
+
   .l-header__inner {
     display: flex;
     align-items: center;

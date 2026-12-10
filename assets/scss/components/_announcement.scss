@@ -1,0 +1,221 @@
+// Announcement bar (content element creuva_announcement, usually in the slot
+// "top"): full width, several announcements change with a fade (creuva.js).
+// Columns: spacer | prev | text | next | close, so the text stays centered
+// whether arrows and close button are shown or not.
+
+@layer creuva.components {
+  .c-announcement {
+    --announcement-control: 1.75rem;
+
+    display: grid;
+    grid-template-columns: repeat(2, var(--announcement-control)) minmax(0, 1fr) repeat(2, var(--announcement-control));
+    align-items: center;
+    column-gap: var(--space-2xs, 0.25rem);
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-s, 0.5rem);
+    font-size: var(--fs-small);
+    line-height: 1.45;
+    text-align: center;
+
+    a {
+      color: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
+    }
+
+    strong {
+      color: inherit;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // In the slot "top" (or any page-wide slot): full width bar, content aligned
+  // with the container
+  .l-top .c-announcement {
+    width: auto;
+    margin-inline: calc(50% - 50vw);
+    padding-inline: max(var(--gutter), (100vw - var(--container)) / 2);
+    border-radius: 0;
+  }
+
+  .c-announcement--primary {
+    --c-text: var(--c-primary-contrast);
+    --c-link: var(--c-primary-contrast);
+
+    background: var(--c-primary);
+    color: var(--c-primary-contrast);
+  }
+
+  .c-announcement--accent {
+    --c-text: var(--c-accent-contrast);
+    --c-link: var(--c-accent-contrast);
+
+    background: var(--c-accent);
+    color: var(--c-accent-contrast);
+  }
+
+  // With a border, so it stays visible on muted backgrounds (in the slot "top"
+  // only as a line below the bar)
+  .c-announcement--muted {
+    border: 1px solid var(--c-border);
+    background: var(--c-surface-muted);
+    color: var(--c-text);
+  }
+
+  .l-top .c-announcement--muted {
+    border-width: 0 0 1px;
+  }
+
+  // Dark mode: the primary color is light there, so the bar stays a dark strip
+  // that sets itself apart from the page (like the header)
+  :root[data-theme='dark'] body:not(.high-contrast) .c-announcement--primary {
+    --c-text: #fff;
+    --c-link: #fff;
+
+    background: color-mix(in srgb, var(--c-bg) 45%, #000);
+    color: var(--c-text);
+  }
+
+  .c-announcement__track {
+    display: grid;
+    grid-column: 3;
+  }
+
+  // All announcements on top of each other from the start (also before
+  // creuva.js has run), so the bar has its final height right away and does not
+  // jump when the page loads; the height is the one of the longest announcement
+  .c-announcement__item {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+
+  .c-announcement:not(.is-ready) .c-announcement__item:not(:first-child) {
+    visibility: hidden;
+  }
+
+  // Elements inside (usually text elements) without their outer spacing
+  .c-announcement__item {
+    > *,
+    .rte > * {
+      margin: 0;
+      padding: 0;
+    }
+
+    .rte > * + * {
+      margin-top: 0.25em;
+    }
+  }
+
+  // Several announcements (creuva.js): only the active one is visible
+  .c-announcement.is-ready .c-announcement__item {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+
+    &.is-active {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  :root[data-animations='none'] .c-announcement__item {
+    transition: none !important;
+  }
+
+  .c-announcement__arrow,
+  .c-announcement__close {
+    display: grid;
+    place-items: center;
+    width: var(--announcement-control);
+    height: var(--announcement-control);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color var(--transition);
+
+    &::before {
+      content: '';
+      width: 0.875rem;
+      height: 0.875rem;
+      background: currentColor;
+      mask: var(--icon-chevron) center / contain no-repeat;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 16%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 1px;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .c-announcement__arrow--prev {
+    grid-column: 2;
+
+    &::before {
+      transform: rotate(180deg);
+    }
+  }
+
+  .c-announcement__arrow--next {
+    grid-column: 4;
+  }
+
+  .c-announcement__close {
+    grid-column: 5;
+
+    &::before {
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .c-announcement {
+      --announcement-control: 1.5rem;
+
+      column-gap: 0;
+      padding-inline: 0.25rem;
+      font-size: 0.8125rem;
+    }
+
+    .l-top .c-announcement {
+      padding-inline: max(0.5rem, var(--gutter) / 2);
+    }
+
+    // Spacer column only needed to balance the close button
+    .c-announcement:not([data-dismissible]) {
+      grid-template-columns: 0 var(--announcement-control) minmax(0, 1fr) var(--announcement-control) 0;
+    }
+
+    .c-announcement__item .rte > p {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+  }
+}
+
+@media print {
+  .c-announcement {
+    display: none !important;
+  }
+}

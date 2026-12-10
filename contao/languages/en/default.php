@@ -12,7 +12,8 @@ $GLOBALS['TL_LANG']['CTE']['creuva'] = 'Creuva';
 $GLOBALS['TL_LANG']['CTE']['creuva_hero'] = ['Hero', 'Large intro section with headline, text, buttons and image.'];
 $GLOBALS['TL_LANG']['CTE']['creuva_page_header'] = ['Header image', 'Image at the top of the page over the full width or the content width, optionally with a kicker and a headline (h1) on the image.'];
 $GLOBALS['TL_LANG']['CTE']['creuva_match'] = ['Match', 'Next match or result: competition, teams with crests, kick-off, venue and a button.'];
-$GLOBALS['TL_LANG']['CTE']['creuva_logos'] = ['Logo bar', 'Logos of clients or partners, linked via the file metadata. The section (article) defines the background.'];
+$GLOBALS['TL_LANG']['CTE']['creuva_announcement'] = ['Announcement bar', 'Bar above the header for promotions, new products or notices. The announcements are the elements inside (text elements), several change automatically. Best created in Themes › Content elements and placed in the layout slot "top".'];
+$GLOBALS['TL_LANG']['CTE']['creuva_logos'] =['Logo bar', 'Logos of clients or partners, linked via the file metadata. The section (article) defines the background.'];
 
 $GLOBALS['TL_LANG']['FMD']['creuva'] = 'Creuva';
 $GLOBALS['TL_LANG']['FMD']['creuva_header'] = ['Creuva header', 'Header with logo, navigation, CTA button and mobile menu.'];
@@ -60,6 +61,11 @@ $GLOBALS['TL_LANG']['MSC']['creuvaFormatButton'] = 'Button';
 $GLOBALS['TL_LANG']['MSC']['creuvaFormatButtonSecondary'] = 'Secondary button';
 $GLOBALS['TL_LANG']['FMD']['creuva_logos'] = ['Creuva logo bar', 'Logos of partners or sponsors, linked via the file metadata. Over the full width, best placed in the "prefooter" slot; inside the content use the "Logo bar" element.'];
 $GLOBALS['TL_LANG']['MSC']['creuvaSliderPrev'] = 'Previous element';
+$GLOBALS['TL_LANG']['MSC']['creuvaAnnouncement'] = 'Announcements';
+$GLOBALS['TL_LANG']['MSC']['creuvaAnnouncementItem'] = 'Announcement';
+$GLOBALS['TL_LANG']['MSC']['creuvaAnnouncementPrev'] = 'Previous announcement';
+$GLOBALS['TL_LANG']['MSC']['creuvaAnnouncementNext'] = 'Next announcement';
+$GLOBALS['TL_LANG']['MSC']['creuvaAnnouncementClose'] = 'Hide announcements';
 $GLOBALS['TL_LANG']['MSC']['creuvaSliderNext'] = 'Next element';
 $GLOBALS['TL_LANG']['MSC']['creuvaSliderGoTo'] = 'Go to element %s';
 

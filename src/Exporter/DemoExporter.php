@@ -341,10 +341,21 @@ class DemoExporter
             'typography' => 'modern' === $design['typography'] ? '' : $design['typography'],
             'radius' => $design['radius'],
             'logoHeight' => $design['logoHeight'],
+            'header' => $design['header'],
         ]);
 
         foreach ($this->unserialize($layout['modules']) ?? [] as $slot) {
-            $module = $this->connection->fetchAssociative('SELECT * FROM tl_module WHERE id = ?', [(int) ($slot['mod'] ?? 0)]);
+            // Content elements of the theme in a slot, e.g. the announcement bar in
+            // "top" ("layout: {top: ['content:<key>']}")
+            if (str_starts_with((string) ($slot['mod'] ?? ''), 'content-')) {
+                if (null !== ($key = $this->registerThemeElement((int) substr((string) $slot['mod'], 8)))) {
+                    $data['layout'][(string) ($slot['col'] ?? 'main')][] = $key;
+                }
+
+                continue;
+            }
+
+            $module =$this->connection->fetchAssociative('SELECT * FROM tl_module WHERE id = ?', [(int) ($slot['mod'] ?? 0)]);
 
             if (false === $module) {
                 continue;
@@ -1024,6 +1035,11 @@ class DemoExporter
 
         $key = $this->uniqueKey($this->slug((string) $row['type']) ?: 'element-'.$id, array_keys($this->themeElements));
         $this->themeElements[$key] = $this->cleanRow('tl_content', $row);
+
+        // Nested elements, e.g. the announcements of an announcement bar
+        if ($children = $this->exportElements($id, 'tl_content')) {
+            $this->themeElements[$key]['children'] = $children;
+        }
 
         return 'content:'.$key;
     }

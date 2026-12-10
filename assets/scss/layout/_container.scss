@@ -72,6 +72,12 @@
     padding-top: var(--space-m);
   }
 
+  // The next element (e.g. page header, product details) as close to the
+  // breadcrumb as the header above, so the breadcrumb belongs to the content
+  .l-main > .mod_article > .mod_breadcrumb + :not(.c-hero) {
+    margin-top: var(--space-m);
+  }
+
   .l-main > .mod_article:has(> .c-hero:last-child) {
     padding-bottom: 0;
   }

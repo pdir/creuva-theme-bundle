@@ -566,6 +566,7 @@ class ThemeInstaller
             'creuvaVariant' => $settings['variant'],
             'creuvaTypography' => $settings['typography'],
             'creuvaRadius' => $settings['radius'],
+            'creuvaHeaderStyle' => \in_array($design['header'] ?? '', DesignSettings::HEADER_STYLES, true) ? (string) $design['header'] : '',
         ];
     }
 

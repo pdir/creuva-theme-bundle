@@ -205,3 +205,28 @@ foreach (['creuvaSliderArrows' => '1', 'creuvaSliderDots' => '1', 'creuvaSliderT
         'sql' => ['type' => 'string', 'length' => 1, 'fixed' => true, 'default' => $default],
     ];
 }
+
+// Announcement bar (AnnouncementController): container whose nested elements are
+// the announcements, usually a content element of the theme in the slot "top"
+$GLOBALS['TL_DCA']['tl_content']['palettes']['creuva_announcement'] = '{type_legend},type,title;{creuva_announcement_legend},creuvaAnnouncementStyle,creuvaAnnouncementInterval,creuvaAnnouncementDismissible;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop';
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['creuvaAnnouncementStyle'] = [
+    'inputType' => 'select',
+    'options' => Pdir\CreuvaThemeBundle\Controller\ContentElement\AnnouncementController::STYLES,
+    'reference' => &$GLOBALS['TL_LANG']['tl_content']['creuvaAnnouncementStyle_options'],
+    'eval' => ['tl_class' => 'w50'],
+    'sql' => ['type' => 'string', 'length' => 16, 'default' => 'primary'],
+];
+
+// Seconds until the next announcement, 0 = only by the arrows
+$GLOBALS['TL_DCA']['tl_content']['fields']['creuvaAnnouncementInterval'] = [
+    'inputType' => 'text',
+    'eval' => ['rgxp' => 'natural', 'maxlength' => 3, 'placeholder' => '6', 'tl_class' => 'w50'],
+    'sql' => ['type' => 'string', 'length' => 3, 'default' => ''],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['creuvaAnnouncementDismissible'] = [
+    'inputType' => 'checkbox',
+    'eval' => ['tl_class' => 'w50 m12'],
+    'sql' => ['type' => 'boolean', 'default' => false],
+];

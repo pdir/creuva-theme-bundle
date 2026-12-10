@@ -328,6 +328,7 @@ design:
   typography: modern
   radius: large
   logoHeight: 4rem    # Logohöhe des Layouts (Standard 2.25rem), der Header wächst mit
+  header: surface     # Header-Hintergrund: leer = wie die Seite, surface = Fläche mit Linie, muted = getönt
   stylesheets: ['files/design/custom.css']   # eigenes CSS, wird angelegt, falls nicht vorhanden
 header:
   logo: file:design/logo.png
@@ -577,7 +578,8 @@ die Angaben müssen zur jeweiligen Website passen.
    `organization`, `bday`). Der Installer und die Demos machen das bereits.
 
 4. Unter **Creuva-Design** Farbschema, Farbmodus (Light, Dark, System), Typografie (Modern, Editorial), Eckenradius,
-   Animationen sowie optional eigene Primär- und Akzentfarbe und eine Logohöhe (z. B. `4rem`,
+   Animationen, den *Header-Hintergrund* („Wie die Seite“ ist der Standard, „Fläche mit Linie“
+   hebt die Leiste mit Logo und Navigation ab, „Getönt“ färbt sie leicht ein) sowie optional eigene Primär- und Akzentfarbe und eine Logohöhe (z. B. `4rem`,
    Standard `2.25rem`) festlegen. Eine eigene Akzentfarbe wird überall unverändert
    ausgegeben, wo sie einen Kontrast von mindestens 4,5:1 hat (WCAG AA), sonst nur so weit
    wie nötig angepasst: Links und kleine Texte im Light Mode werden in 5-%-Schritten
@@ -609,6 +611,38 @@ Artikel und Module (siehe [CSS-Klassen im CSS Style Selector](#css-klassen-im-cs
 | Creuva › Creuva Header | Logo, Hauptnavigation (mit Dropdowns), CTA-Button, mobiles Menü |
 | Creuva › Creuva Marke | Logo, Claim, Social-Media-Links (Plattform wird anhand der URL erkannt) |
 | Creuva › Creuva Konto-Link | Personen-Symbol für den Header: führt Besucher zur *Anmeldeseite* und angemeldete Mitglieder zur *Kontoseite*, optional mit Vornamen bzw. „Anmelden“ |
+| Creuva › Hinweisleiste | Schmale Leiste über dem Header für Aktionen, Neuheiten oder Hinweise; mehrere Hinweise wechseln automatisch (siehe [Hinweisleiste](#hinweisleiste)) |
+
+### Hinweisleiste
+
+Für Rabattaktionen, neue Produkte oder Hinweise wie „Demo-Shop, keine echten Bestellungen“.
+Die Leiste ist ein Container: Jeder Hinweis ist ein eigenes Element darin, meist ein Textelement
+(Fett, Links und Emojis möglich). Mehrere Hinweise wechseln mit Überblenden, Besucher können mit
+Pfeilen blättern.
+
+Einrichtung ohne Artikel:
+
+1. *Layout › Themes › Creuva › Inhaltselemente*: Element „Hinweisleiste“ anlegen und darin die
+   Hinweise als Textelemente.
+2. *Layout › Seitenlayouts*: das Element (in der Liste als „Element“) im Bereich **top**
+   einbinden. Die Leiste läuft dort über die ganze Breite, der Text steht mittig in der
+   Inhaltsbreite.
+
+Redakteure brauchen dafür nur die Berechtigung *Benutzergruppe › Themes › Inhaltselemente*,
+keinen Zugriff auf Seitenlayouts oder Module. Einzelne Hinweise lassen sich mit *Unsichtbar*
+sowie *Anzeigen ab*/*Anzeigen bis* zeitlich steuern; ohne sichtbare Hinweise wird die Leiste nicht
+ausgegeben.
+
+| Feld | Bedeutung |
+|------|-----------|
+| *Farbe* | Primär (dunkel, im Dark Mode eine dunkle Leiste), Akzent oder Hellgrau |
+| *Wechsel nach (Sekunden)* | Anzeigedauer je Hinweis (Standard 6), `0` = nur mit Pfeilen blättern. Der Wechsel pausiert bei Mausberührung, Tastaturfokus und in Hintergrund-Tabs; bei „Bewegung reduzieren“ im Betriebssystem wechselt die Leiste nicht automatisch |
+| *Schließbar* | Zeigt ein ×; geschlossene Leisten bleiben im Browser ausgeblendet (`localStorage`), bis sich der Text ändert |
+
+Auf dem Smartphone wird jeder Hinweis auf zwei Zeilen gekürzt, kurze Texte wirken deshalb am
+besten. Die Leiste lässt sich auch in einem Artikel verwenden, dann mit abgerundeten Ecken in der
+Inhaltsbreite. In Demo-Definitionen: `themeElements` mit `children` und
+`layout: { top: ['content:<key>'] }`.
 
 ### Header-Aktionen (Konto-Link, Warenkorb)
 

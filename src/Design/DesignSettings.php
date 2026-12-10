@@ -38,6 +38,12 @@ class DesignSettings
     public const ANIMATIONS = ['auto', 'classes', 'none'];
 
     /**
+     * Background of the header bar: page background (default, as before),
+     * surface with a line below (surface) or muted surface (muted).
+     */
+    public const HEADER_STYLES = ['', 'surface', 'muted'];
+
+    /**
      * CSS length for the logo height, e.g. "4rem", "3.5em" or "64px".
      */
     public const LOGO_HEIGHT_PATTERN = '/^\d{1,3}(\.\d{1,3})?(rem|em|px)$/';
@@ -121,7 +127,7 @@ class DesignSettings
      * @param array<string, mixed>|null $layout
      * @param array<string, mixed>|null $rootPage
      *
-     * @return array{variant: string, typography: string, scheme: string, radius: string, primary: string, accent: string, accentText: string, accentContrast: string, darkAccent: string, darkAccentMuted: string, darkPrimary: string, darkAccentOnPrimary: string, heroAccent: string, heroShade: string, logoHeight: string, animations: string}
+     * @return array{variant: string, typography: string, scheme: string, radius: string, primary: string, accent: string, accentText: string, accentContrast: string, darkAccent: string, darkAccentMuted: string, darkPrimary: string, darkAccentOnPrimary: string, heroAccent: string, heroShade: string, logoHeight: string, animations: string, header: string}
      */
     public function resolve(array|null $layout, array|null $rootPage = null): array
     {
@@ -141,6 +147,7 @@ class DesignSettings
 
         $radius = (string) ($layout['creuvaRadius'] ?? '');
         $animations = (string) ($layout['creuvaAnimations'] ?? '');
+        $header = (string) ($layout['creuvaHeaderStyle'] ?? '');
 
         $settings = [
             'variant' => \in_array($variant, self::VARIANTS, true) ? $variant : 'light',
@@ -151,6 +158,7 @@ class DesignSettings
             'accent' => (string) ($layout['creuvaAccentColor'] ?? ''),
             'logoHeight' => preg_match(self::LOGO_HEIGHT_PATTERN, (string) ($layout['creuvaLogoHeight'] ?? '')) ? (string) $layout['creuvaLogoHeight'] : '',
             'animations' => \in_array($animations, self::ANIMATIONS, true) ? $animations : 'auto',
+            'header' => \in_array($header, self::HEADER_STYLES, true) ? $header : '',
         ];
 
         if (null === $rootPage) {

@@ -444,6 +444,19 @@ news:
             creuvaKicker: 'Relaunch planen'
             subline: 'Bereit für'
             headline_inline: '1'
+# Content elements of the theme (back end: Themes → Inhaltselemente)
+themeElements:
+  # Announcement bar above the header (layout slot "top"), can be closed
+  hinweis:
+    type: creuva_announcement
+    title: 'Hinweisleiste'
+    creuvaAnnouncementStyle: primary
+    creuvaAnnouncementDismissible: true
+    children:
+      - { type: text, text: '<p>✨ <strong>Neu:</strong> Barrierefreiheit wird Pflicht – was Sie jetzt wissen müssen. <a href="{{news_url::barrierefreiheit-wird-pflicht}}">Jetzt lesen →</a></p>' }
+# Theme content elements and modules in the layout slots
+layout:
+  top: ['content:hinweis']
 modules:
   news-neueste: { type: newslist, name: 'News – Neueste', imgSize: 'image_size:news', news_archives: ['news_archive:news-wissen'], cssID: u-news-no-author }
   breadcrumb: { type: breadcrumb, name: Breadcrumb }

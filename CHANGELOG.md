@@ -12,6 +12,10 @@ Types of changes
 
 ## Unreleased
 
+- [Added] Page layout: setting "Header background" (*Creuva design*), the header as a surface with a line below or tinted; the default stays the page background, so existing websites do not change (demo definitions: `design: {header: surface}`)
+- [Changed] The element after the breadcrumb (e.g. the page header) follows with the same space as above the breadcrumb
+- [Added] Content element "Announcement bar" (`creuva_announcement`): container for short announcements above the header (layout slot "top", usually created under *Themes › Content elements*), several announcements change with a fade and can be browsed with arrows; color primary, accent or muted, interval in seconds (0 = arrows only), optionally dismissible (stored in `localStorage`); two lines at most on small screens. Used in the standard and shop demo and shown in the styleguide
+- [Added] Demo definitions: nested content elements of the theme (`children` in `themeElements`), export of theme content elements in the layout slots (`layout: {top: ['content:<key>']}`)
 - [Added] Header module: "Header actions" (*Modules on the right of the header*), small modules and content elements of the theme next to the search and the CTA button, e.g. an account link or the cart of a shop; they stay visible next to the burger button on small screens
 - [Added] Front end module "Creuva account link": person icon that links to the login page or, for logged in members, to the account page, optionally with the first name
 - [Added] Demo extensions (`DemoExtensionInterface`, `AbstractDemoExtension`, tag `creuva.demo_extension`): other bundles add own demos, import and export own data next to the pages, resolve own references (`<type>:<key>`) and add a section to the styleguide; used by the Creuva shop (`pdir/creuva-isotope-bundle`)
