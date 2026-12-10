@@ -12,6 +12,9 @@ Types of changes
 
 ## Unreleased
 
+- [Added] Twig function `creuva_og_image(path|uuid, alt)`: content of the page (e.g. the product details of the Creuva shop) sets the link preview image (`og:image`)
+- [Added] Form errors of Contao widgets are linked to their field (`aria-invalid`, `aria-describedby`) and the first invalid field gets the focus; content loaded later dispatches `creuva:updated`
+- [Changed] The page header counts as image source for the link preview, before images further down the page
 - [Added] Page layout: setting "Header background" (*Creuva design*), the header as a surface with a line below or tinted; the default stays the page background, so existing websites do not change (demo definitions: `design: {header: surface}`)
 - [Changed] The element after the breadcrumb (e.g. the page header) follows with the same space as above the breadcrumb
 - [Added] Content element "Announcement bar" (`creuva_announcement`): container for short announcements above the header (layout slot "top", usually created under *Themes › Content elements*), several announcements change with a fade and can be browsed with arrows; color primary, accent or muted, interval in seconds (0 = arrows only), optionally dismissible (stored in `localStorage`); two lines at most on small screens. Used in the standard and shop demo and shown in the styleguide

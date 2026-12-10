@@ -972,7 +972,51 @@ const initAnnouncements = () => {
   });
 };
 
+// Form errors of Contao widgets (<p class="error"> next to the field): the
+// field is marked as invalid and described by the message, so screen readers
+// announce the error with the field (WCAG 3.3.1); the first invalid field gets
+// the focus after the form has been sent. Messages for the whole form or a
+// group (<p class="message error">) stay as they are. Content loaded later (e.g. the steps
+// of the Isotope checkout) dispatches "creuva:updated" on its container.
+let formErrorCount = 0;
+
+const initFormErrors = (root = document) => {
+  let first = null;
+
+  root.querySelectorAll('.widget p.error:not(.message), fieldset p.error:not(.message)').forEach((message) => {
+    const widget = message.closest('.widget, fieldset');
+    const fields = [...widget.querySelectorAll('input:not([type="hidden"]), select, textarea')];
+
+    if (!fields.length) {
+      return;
+    }
+
+    if (!message.id) {
+      formErrorCount += 1;
+      message.id = `creuva-error-${formErrorCount}`;
+    }
+
+    fields.forEach((field) => {
+      const ids = new Set((field.getAttribute('aria-describedby') || '').split(' ').filter(Boolean));
+      ids.add(message.id);
+      field.setAttribute('aria-describedby', [...ids].join(' '));
+      field.setAttribute('aria-invalid', 'true');
+    });
+
+    first ??= fields[0];
+  });
+
+  if (first && (!document.activeElement || document.activeElement === document.body)) {
+    first.focus();
+  }
+};
+
+document.addEventListener('creuva:updated', (event) => {
+  initFormErrors(event.target instanceof Element ? event.target : document);
+});
+
 document.addEventListener('DOMContentLoaded', () => {
+  initFormErrors();
   initAnnouncements();
   initStickyHeader();
   initNavigation();

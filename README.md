@@ -83,14 +83,30 @@ Das Creuva-Layout gibt auf allen indexierbaren Seiten Open-Graph-Tags und `twitt
 Beschreibung, Adresse (wie im Canonical-Link, ohne Tracking-Parameter), Sprache (`og:locale`, z. B. `de_DE`)
 und ein Vorschaubild mit 1200 × 630 px. Als Bild nimmt das Layout, in dieser Reihenfolge:
 
-1. auf Seiten mit Nachrichtenleser das Bild des Beitrags; der Beitrag erscheint dann als `og:type` „article“
+1. ein Bild, das der Inhalt der Seite festlegt, z. B. das Produktbild in den Produktdetails des Creuva Shops
+   (Twig-Funktion `creuva_og_image()`, siehe unten)
+2. auf Seiten mit Nachrichtenleser das Bild des Beitrags; der Beitrag erscheint dann als `og:type` „article“
    mit `article:published_time` und `article:modified_time`
-2. das erste Hero-, Bild- oder Element mit Bild im Hauptbereich, auch innerhalb von Elementgruppen
-3. das **Vorschaubild für soziale Netzwerke** des Startpunkts (Metadaten, Feld `creuvaOgImage`)
+3. das erste Hero-, Seitenkopf-, Bild- oder Element mit Bild im Hauptbereich, auch innerhalb von Elementgruppen
+4. das **Vorschaubild für soziale Netzwerke** des Startpunkts (Metadaten, Feld `creuvaOgImage`)
 
 SVG-Dateien werden übersprungen, WebP, AVIF und GIF als PNG ausgegeben, JPEG bleibt JPEG. Kleinere Bilder werden
 nicht vergrößert. Startpunkte von `creuva:install` haben das Canonical-Tag aktiviert, bei bestehenden Websites
 lässt es sich im Startpunkt einschalten. Der Styleguide steht auf `noindex,nofollow`.
+
+Eigene Templates (z. B. ein Leser-Modul einer Erweiterung) legen das Bild mit
+`{% do creuva_og_image('isotope/k/kerze.jpg', 'Alternativtext') %}` fest: Pfad relativ zum
+Projektverzeichnis oder UUID einer Datei, nur Rasterbilder innerhalb des Projekts. Das Template muss
+vor dem Seitenlayout gerendert werden, also im Hauptbereich stehen.
+
+## Fehlermeldungen in Formularen
+
+Meldet Contao nach dem Absenden einen Fehler an einem Feld (Formulargenerator, Anmeldung,
+Registrierung, Kasse des Shops), verknüpft `creuva.js` die Meldung mit dem Feld (`aria-invalid`,
+`aria-describedby`), damit Screenreader sie zusammen mit dem Feld vorlesen, und setzt den Fokus auf
+das erste fehlerhafte Feld. Sammelmeldungen (`<p class="message error">`) bleiben unverändert. Per
+AJAX nachgeladene Inhalte lösen das mit dem Ereignis `creuva:updated` an ihrem Container aus
+(`container.dispatchEvent(new CustomEvent('creuva:updated', { bubbles: true }))`).
 
 ## Demo-Inhalte
 
