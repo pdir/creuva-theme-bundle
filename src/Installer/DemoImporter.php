@@ -539,7 +539,8 @@ class DemoImporter
                 'inColumn' => 'main',
                 'author' => $this->getAuthor(),
                 'published' => 1,
-                'alias' => $this->uniqueAlias('tl_article', $alias.'-'.($this->slug((string) ($article['title'] ?? '')) ?: $i + 1)),
+                // Folder aliases of pages ("shop/zubehoer") are not valid article aliases
+                'alias' => $this->uniqueAlias('tl_article', $this->slug($alias).'-'.($this->slug((string) ($article['title'] ?? '')) ?: $i + 1)),
             ];
 
             $this->importElements($elements, $this->insert('tl_article', $data), 'tl_article');
@@ -864,7 +865,8 @@ class DemoImporter
                     'inColumn' => 'main',
                     'author' => $this->getAuthor(),
                     'published' => 1,
-                    'alias' => $this->uniqueAlias('tl_article', $page['alias'].'-'.($this->slug((string) ($article['title'] ?? '')) ?: $i + 1)),
+                    // Folder aliases of pages ("shop/zubehoer") are not valid article aliases
+                    'alias' => $this->uniqueAlias('tl_article', $this->slug((string) $page['alias']).'-'.($this->slug((string) ($article['title'] ?? '')) ?: $i + 1)),
                 ];
 
                 $this->importElements($elements, $this->insert('tl_article', $data), 'tl_article');

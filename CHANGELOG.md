@@ -10,6 +10,10 @@ Types of changes
     Security in case of vulnerabilities.
 )
 
+## [1.4.1](https://github.com/pdir/creuva-theme-bundle/tree/1.4.1) – 2026-12-11
+
+- [Fixed] Demo import: articles of pages with a folder alias (e.g. `shop/zubehoer`) get a valid alias without a slash (`shop-zubehoer-…`)
+
 ## [1.4.0](https://github.com/pdir/creuva-theme-bundle/tree/1.4.0) – 2026-12-11
 
 - [Added] Twig function `creuva_og_image(path|uuid, alt)`: content of the page (e.g. the product details of the Creuva shop) sets the link preview image (`og:image`)
