@@ -10,7 +10,7 @@ Types of changes
     Security in case of vulnerabilities.
 )
 
-## Unreleased
+## [1.4.0](https://github.com/pdir/creuva-theme-bundle/tree/1.4.0) – 2026-12-11
 
 - [Added] Twig function `creuva_og_image(path|uuid, alt)`: content of the page (e.g. the product details of the Creuva shop) sets the link preview image (`og:image`)
 - [Added] Form errors of Contao widgets are linked to their field (`aria-invalid`, `aria-describedby`) and the first invalid field gets the focus; content loaded later dispatches `creuva:updated`
@@ -26,6 +26,7 @@ Types of changes
 - [Added] Export: member groups, the pages of the fields `pwResetPage`, `creuvaAccountPage` and `creuvaLoginPage`, references inside rows of wizards and the data of demo extensions
 - [Added] Page layout: Twig blocks `creuva_stylesheets` and `creuva_scripts` for the assets of extensions
 - [Added] Tables in the running text of text elements are styled: open table with row lines and a small muted head, also inside cards
+- [Added] Demo import: `file:files/<path>` references an existing file or folder in the file manager (e.g. `logo: file:files/design/logo.svg`) without copying it; files missing in `tl_files` are synchronized
 
 ## [1.3.0](https://github.com/pdir/creuva-theme-bundle/tree/1.3.0) – 2026-12-02
 

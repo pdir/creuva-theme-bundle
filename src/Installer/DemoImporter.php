@@ -1009,6 +1009,11 @@ class DemoImporter
 
         [, $type, $key] = $matches;
 
+        // Existing file in the file manager ("file:files/design/logo.svg"): referenced, not copied
+        if ('file' === $type && !isset($this->refs['file'][$key]) && null !== ($uuid = $this->findExistingFile($key))) {
+            return $uuid;
+        }
+
         if (!isset($this->refs[$type][$key])) {
             throw new \OutOfBoundsException(\sprintf('Demo reference "%s" could not be resolved, the record has been skipped.', $value));
         }
@@ -1027,6 +1032,32 @@ class DemoImporter
         $types = ['file', 'page', 'module', 'content', 'member_group', 'form', 'news_archive', 'calendar', 'image_size', ...$this->extensions->getReferenceTypes()];
 
         return implode('|', array_map(static fn (string $type): string => preg_quote($type, '/'), $types));
+    }
+
+    /**
+     * UUID of an existing file or folder in the file manager, referenced with its
+     * path including the upload path ("file:files/design/logo.svg"), e.g. the logo
+     * of a project or images of an existing website. The file is registered in the
+     * DBAFS if needed (e.g. versioned with the project, new database) and is never
+     * copied or changed. Paths without the upload path refer to the demo files.
+     *
+     * @return string|null the binary UUID
+     */
+    private function findExistingFile(string $key): string|null
+    {
+        $prefix = trim(str_replace('\\', '/', $this->uploadPath), '/').'/';
+
+        if (!str_starts_with($key, $prefix)) {
+            return null;
+        }
+
+        $path = substr($key, \strlen($prefix));
+
+        if (!preg_match('#^[A-Za-z0-9._ -]+(/[A-Za-z0-9._ -]+)*$#', $path) || \in_array('..', explode('/', $path), true)) {
+            return null;
+        }
+
+        return $this->filesStorage->get($path, VirtualFilesystemInterface::FORCE_SYNC)?->getUuid()?->toBinary();
     }
 
     /**

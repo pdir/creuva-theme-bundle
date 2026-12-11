@@ -406,6 +406,12 @@ modules:
 - Mit `filesFolder: inhalte` in der `demo.yaml` landen die Dateien stattdessen in
   `files/inhalte/` (der Ordner wird öffentlich geschaltet). Er wird von `creuva:reset` nicht
   gelöscht; bei einem erneuten Import werden die Dateien überschrieben und behalten ihre UUID.
+- Dateien, die schon in der Dateiverwaltung liegen (z. B. Logo und Favicon in `files/design`
+  oder Bilder einer bestehenden Website), werden mit ihrem vollständigen Pfad referenziert und
+  weder kopiert noch verändert: `logo: file:files/design/logo.svg`,
+  `singleSRC: 'file:files/rega/bilder/halle.jpg'`, `root: { favicon: file:files/design/favicon.ico }`.
+  Fehlt die Datei in `tl_files` (z. B. neue Datenbank), wird sie automatisch synchronisiert. Pfade
+  ohne `files/` meinen weiterhin die Dateien der Demo; bei Namensgleichheit hat die Demo Vorrang.
 - Den Quellordner nicht öffentlich schalten, sonst ist die `demo.yaml` im Web abrufbar.
 
 ### Website als Demo exportieren
