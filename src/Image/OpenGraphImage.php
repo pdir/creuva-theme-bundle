@@ -15,22 +15,28 @@ use Contao\Image\PictureConfiguration;
 use Contao\Image\PictureConfigurationItem;
 use Contao\Image\ResizeConfiguration;
 use Contao\StringUtil;
+use Contao\Validator;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Path;
+use Symfony\Contracts\Service\ResetInterface;
 use Pdir\CreuvaThemeBundle\OpenGraph\OpenGraphArticle;
 
 /**
  * Image for the link preview of a page (Open Graph), in this order:
  *
+ *  0. an image set by the content of the page, e.g. the product image of a
+ *     product reader (Twig function creuva_og_image(), see prefer())
  *  1. the image of the news shown by a news reader
- *  2. the first hero, image or element with an image in the main column,
+ *  2. the first hero, page header, image or element with an image in the main column,
  *     also inside element groups and other nested elements
  *  3. the preview image of the website root (creuvaOgImage)
  *
  * SVG files are skipped, social networks do not show them. WebP, AVIF and GIF
  * files are converted to PNG, not every network shows them.
  */
-class OpenGraphImage
+class OpenGraphImage implements ResetInterface
 {
     public const WIDTH = 1200;
 
@@ -38,11 +44,36 @@ class OpenGraphImage
 
     private const RASTER_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif'];
 
+    /**
+     * @var array{image: string, alt: string|null}|null
+     */
+    private array|null $preferred = null;
+
     public function __construct(
         private readonly Connection $connection,
         private readonly Studio $studio,
         private readonly OpenGraphArticle $article,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
     ) {
+    }
+
+    /**
+     * Image for the link preview of the current page, set by its content before
+     * the page layout is rendered (e.g. by the product reader of a shop): a
+     * path relative to the project directory ("isotope/k/kerze.jpg") or the
+     * UUID of a file. Raster images only, others are ignored.
+     */
+    public function prefer(string|null $image, string|null $alt = null): void
+    {
+        if (null !== $image && '' !== $image) {
+            $this->preferred = ['image' => $image, 'alt' => $alt];
+        }
+    }
+
+    public function reset(): void
+    {
+        $this->preferred = null;
     }
 
     /**
@@ -53,8 +84,11 @@ class OpenGraphImage
     public function resolve(array $page): array|null
     {
         $alt = null;
+        $path = null;
 
-        if (null !== ($extension = $this->rasterExtension($uuid = $this->article->getImageUuid()))) {
+        if (null !== ($preferred = $this->resolvePreferred())) {
+            [$extension, $uuid, $path, $alt] = $preferred;
+        } elseif (null !== ($extension = $this->rasterExtension($uuid = $this->article->getImageUuid()))) {
             $alt = $this->article->getImageAlt();
         } elseif (null === ($extension = $this->rasterExtension($uuid = $this->findInContent((int) ($page['id'] ?? 0))))) {
             if (null === ($extension = $this->rasterExtension($uuid = $this->rootImage((int) ($page['rootId'] ?? 0))))) {
@@ -70,9 +104,10 @@ class OpenGraphImage
             ->setFormats([$extension => [\in_array($extension, ['jpg', 'jpeg'], true) ? $extension : 'png']])
         ;
 
-        $figure = $this->studio
-            ->createFigureBuilder()
-            ->fromUuid($uuid)
+        $builder = $this->studio->createFigureBuilder();
+        $builder = null !== $path ? $builder->fromPath($path) : $builder->fromUuid((string) $uuid);
+
+        $figure = $builder
             ->setSize($size)
             ->buildIfResourceExists()
         ;
@@ -89,6 +124,37 @@ class OpenGraphImage
             'height' => (int) ($img['height'] ?? self::HEIGHT),
             'alt' => $alt ?? ($figure->hasMetadata() ? (string) $figure->getMetadata()->getAlt() : ''),
         ];
+    }
+
+    /**
+     * Image set with prefer(): [extension, UUID, absolute path, alt text], either
+     * the UUID or the path is null.
+     *
+     * @return array{0: string, 1: string|null, 2: string|null, 3: string|null}|null
+     */
+    private function resolvePreferred(): array|null
+    {
+        if (null === $this->preferred) {
+            return null;
+        }
+
+        ['image' => $image, 'alt' => $alt] = $this->preferred;
+
+        if (Validator::isUuid($image)) {
+            $uuid = Validator::isBinaryUuid($image) ? StringUtil::binToUuid($image) : $image;
+
+            return null !== ($extension = $this->rasterExtension($uuid)) ? [$extension, $uuid, null, $alt] : null;
+        }
+
+        $path = Path::join($this->projectDir, rawurldecode(ltrim($image, '/')));
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        // Only raster images inside the project directory
+        if (!\in_array($extension, self::RASTER_EXTENSIONS, true) || !Path::isBasePath($this->projectDir, $path) || !is_file($path)) {
+            return null;
+        }
+
+        return [$extension, null, $path, $alt];
     }
 
     /**
@@ -129,7 +195,7 @@ class OpenGraphImage
                     SELECT e.singleSRC
                     FROM elements e
                     INNER JOIN tl_files f ON f.uuid = e.singleSRC
-                    WHERE (e.type IN ('creuva_hero', 'image') OR e.addImage = '1')
+                    WHERE (e.type IN ('creuva_hero', 'creuva_page_header', 'image') OR e.addImage = '1')
                         AND f.type = 'file'
                         AND LOWER(f.extension) IN ($extensions)
                     ORDER BY e.position

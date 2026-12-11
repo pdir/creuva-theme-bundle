@@ -12,6 +12,7 @@ namespace Pdir\CreuvaThemeBundle\Installer;
 
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Pdir\CreuvaThemeBundle\Demo\DemoExtensions;
 use Pdir\CreuvaThemeBundle\Design\DesignSettings;
 use Symfony\Component\Yaml\Exception\ParseException;
 
@@ -116,6 +117,7 @@ class ThemeInstaller
         private readonly StyleguideInstaller $styleguideInstaller,
         private readonly CssStyleImporter $cssStyleImporter,
         private readonly DesignSettings $designSettings,
+        private readonly DemoExtensions $extensions = new DemoExtensions(),
     ) {
     }
 
@@ -206,7 +208,19 @@ class ThemeInstaller
      */
     public function install(InstallOptions $options, array $rootIds = []): InstallResult
     {
-        return $this->connection->transactional(function () use ($options, $rootIds): InstallResult {
+        // Schema changes of demo extensions (e.g. columns of product attributes) end
+        // a transaction in MySQL, so they run before
+        $schemaWarnings = [];
+
+        if (null !== $options->demo) {
+            $definition = $this->demoImporter->load($options->demo);
+
+            foreach ($this->extensions->supporting($definition) as $extension) {
+                $schemaWarnings = [...$schemaWarnings, ...$extension->prepareSchema($definition)];
+            }
+        }
+
+        return $this->connection->transactional(function () use ($options, $rootIds, $schemaWarnings): InstallResult {
             $result = new InstallResult();
             $texts = self::TEXTS[$this->textLanguage($options->language)];
 
@@ -225,14 +239,23 @@ class ThemeInstaller
             if (null !== $options->demo) {
                 $demo = $this->demoImporter->load($options->demo);
                 $this->demoImporter->prepare($options->demo, $demo, $options->language);
+                array_map($this->demoImporter->addWarning(...), $schemaWarnings);
                 $result->imageSizes = $this->demoImporter->importImageSizes($demo, $result->themeId);
 
                 $rootId = $this->createRootPage($options);
                 $rootIds = [$rootId];
 
                 $result->pages = $this->demoImporter->importPages($demo, $rootId);
+
+                // Data of demo extensions (e.g. shop configuration and products), the
+                // root page, modules and content elements can refer to it
+                foreach ($this->extensions->supporting($demo) as $extension) {
+                    $extension->importData($demo, $this->demoImporter, $rootId, $result->themeId);
+                }
+
                 // After the pages, so the root settings can refer to them (e.g. "page:agb")
                 $this->demoImporter->configureRootPage($demo, $rootId);
+
                 $pageIds = $this->findPages($rootId) + array_filter(['home' => $result->pages['index'] ?? null]);
             } elseif ($options->createPages) {
                 $rootId = $this->createPages($options, $texts, $result);
@@ -408,7 +431,20 @@ class ThemeInstaller
             // Demo modules (news, sitemap, …) and content
             if ($demo) {
                 $result->modules += $this->demoImporter->importModules($demo, $result->themeId);
+                $this->demoImporter->importThemeElements($demo, $result->themeId);
                 $this->demoImporter->importContent($demo);
+
+                // Modules and content elements of the theme on the right of the header,
+                // e.g. "header: {modules: [account, 'content:cart']}"
+                $headerModules = array_values(array_filter(array_map(
+                    fn ($key) => $this->resolveLayoutModule((string) $key),
+                    (array) ($demo['header']['modules'] ?? []),
+                )));
+
+                if ($headerModules) {
+                    $this->connection->update('tl_module', ['creuvaHeaderModules' => serialize(array_map('strval', $headerModules))], ['id' => $modules['header']]);
+                }
+
                 $result->warnings = $this->demoImporter->getWarnings();
             }
 
@@ -432,11 +468,12 @@ class ThemeInstaller
                 }
             }
 
-            // Demo modules in the layout slots, e.g. "layout: {prefooter: [partner]}"
+            // Demo modules in the layout slots, e.g. "layout: {prefooter: [partner]}",
+            // content elements of the theme as "content:<key>"
             foreach ($demo['layout'] ?? [] as $slot => $keys) {
                 foreach ((array) $keys as $key) {
-                    if (null !== ($id = $this->demoImporter->resolveReference('module:'.$key))) {
-                        $layoutModules[] = ['mod' => (string) $id, 'col' => (string) $slot, 'enable' => '1'];
+                    if (null !== ($id = $this->resolveLayoutModule((string) $key))) {
+                        $layoutModules[] = ['mod' => $id, 'col' => (string) $slot, 'enable' => '1'];
                     }
                 }
             }
@@ -470,6 +507,15 @@ class ThemeInstaller
                         $this->connection->update('tl_module', ['pages' => serialize(array_map('strval', $pages))], ['id' => $modules[$key]]);
                     }
                 }
+            }
+
+            // Last step of the demo extensions (the page layout exists now)
+            if ($demo) {
+                foreach ($this->extensions->supporting($demo) as $extension) {
+                    $extension->finishImport($demo, $this->demoImporter, $result, $rootIds[0]);
+                }
+
+                $result->warnings = array_values(array_unique([...$result->warnings, ...$this->demoImporter->getWarnings()]));
             }
 
             // Assign the layout to the root pages
@@ -520,7 +566,26 @@ class ThemeInstaller
             'creuvaVariant' => $settings['variant'],
             'creuvaTypography' => $settings['typography'],
             'creuvaRadius' => $settings['radius'],
+            'creuvaHeaderStyle' => \in_array($design['header'] ?? '', DesignSettings::HEADER_STYLES, true) ? (string) $design['header'] : '',
         ];
+    }
+
+    /**
+     * ID of a demo module ("<key>") or "content-<id>" of a content element of the
+     * theme ("content:<key>", see "themeElements" of the definition), like the
+     * page layout and the header module store them.
+     */
+    private function resolveLayoutModule(string $key): string|null
+    {
+        $id = str_starts_with($key, 'content:')
+            ? $this->demoImporter->resolveReference($key)
+            : $this->demoImporter->resolveReference('module:'.$key);
+
+        if (null === $id) {
+            return null;
+        }
+
+        return (str_starts_with($key, 'content:') ? 'content-' : '').$id;
     }
 
     /**

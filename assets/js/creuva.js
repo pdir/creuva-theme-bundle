@@ -857,7 +857,167 @@ const initSliderThumbs = () => {
   });
 };
 
+/**
+ * Announcement bar (content element creuva_announcement): several announcements
+ * change after data-interval seconds (0 = arrows only), pause while the pointer
+ * or the keyboard focus is on the bar or the tab is hidden, and never change
+ * automatically with "reduce motion". A dismissible bar stays hidden until the
+ * text of its announcements changes.
+ */
+const hashText = (text) => {
+  let hash = 0;
+
+  for (let i = 0; i < text.length; i += 1) {
+    hash = (Math.imul(31, hash) + text.charCodeAt(i)) | 0;
+  }
+
+  return (hash >>> 0).toString(36);
+};
+
+const initAnnouncements = () => {
+  document.querySelectorAll('[data-creuva-announcement]').forEach((bar) => {
+    const items = [...bar.querySelectorAll('.c-announcement__item')];
+    const storageKey = `creuva-announcement-${hashText(bar.textContent.replace(/\s+/g, ' ').trim())}`;
+
+    if (bar.hasAttribute('data-dismissible')) {
+      try {
+        if (localStorage.getItem(storageKey)) {
+          bar.hidden = true;
+          return;
+        }
+      } catch (e) {
+        // Storage not available: the bar stays visible
+      }
+
+      const close = bar.querySelector('[data-announcement-close]');
+
+      if (close) {
+        close.hidden = false;
+        close.addEventListener('click', () => {
+          bar.hidden = true;
+
+          try {
+            localStorage.setItem(storageKey, '1');
+          } catch (e) {
+            // Hidden for this page view only
+          }
+        });
+      }
+    }
+
+    if (items.length < 2) {
+      return;
+    }
+
+    let index = 0;
+    let timer = null;
+    let paused = false;
+    const interval = Number.parseInt(bar.dataset.interval || '6', 10) * 1000;
+
+    const show = (next) => {
+      items[index].classList.remove('is-active');
+      items[index].setAttribute('aria-hidden', 'true');
+      index = (next + items.length) % items.length;
+      items[index].classList.add('is-active');
+      items[index].removeAttribute('aria-hidden');
+    };
+
+    const stop = () => {
+      clearInterval(timer);
+      timer = null;
+    };
+
+    const start = () => {
+      stop();
+
+      if (interval > 0 && !paused && !document.hidden && !prefersReducedMotion()) {
+        timer = setInterval(() => show(index + 1), interval);
+      }
+    };
+
+    items.forEach((item, i) => {
+      item.classList.toggle('is-active', 0 === i);
+      if (0 !== i) {
+        item.setAttribute('aria-hidden', 'true');
+      }
+    });
+    bar.classList.add('is-ready');
+
+    // Announcements change by themselves: the live region would interrupt
+    // screen readers every few seconds, so it is only polite after a click
+    const track = bar.querySelector('.c-announcement__track');
+    track.setAttribute('aria-live', 'off');
+
+    bar.querySelectorAll('[data-announcement-prev], [data-announcement-next]').forEach((button) => {
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        track.setAttribute('aria-live', 'polite');
+        show(index + (button.hasAttribute('data-announcement-prev') ? -1 : 1));
+        start();
+      });
+    });
+
+    const pause = (state) => {
+      paused = state;
+      start();
+    };
+
+    bar.addEventListener('mouseenter', () => pause(true));
+    bar.addEventListener('mouseleave', () => pause(bar.contains(document.activeElement)));
+    bar.addEventListener('focusin', () => pause(true));
+    bar.addEventListener('focusout', (event) => pause(bar.contains(event.relatedTarget) || bar.matches(':hover')));
+    document.addEventListener('visibilitychange', start);
+
+    start();
+  });
+};
+
+// Form errors of Contao widgets (<p class="error"> next to the field): the
+// field is marked as invalid and described by the message, so screen readers
+// announce the error with the field (WCAG 3.3.1); the first invalid field gets
+// the focus after the form has been sent. Messages for the whole form or a
+// group (<p class="message error">) stay as they are. Content loaded later (e.g. the steps
+// of the Isotope checkout) dispatches "creuva:updated" on its container.
+let formErrorCount = 0;
+
+const initFormErrors = (root = document) => {
+  let first = null;
+
+  root.querySelectorAll('.widget p.error:not(.message), fieldset p.error:not(.message)').forEach((message) => {
+    const widget = message.closest('.widget, fieldset');
+    const fields = [...widget.querySelectorAll('input:not([type="hidden"]), select, textarea')];
+
+    if (!fields.length) {
+      return;
+    }
+
+    if (!message.id) {
+      formErrorCount += 1;
+      message.id = `creuva-error-${formErrorCount}`;
+    }
+
+    fields.forEach((field) => {
+      const ids = new Set((field.getAttribute('aria-describedby') || '').split(' ').filter(Boolean));
+      ids.add(message.id);
+      field.setAttribute('aria-describedby', [...ids].join(' '));
+      field.setAttribute('aria-invalid', 'true');
+    });
+
+    first ??= fields[0];
+  });
+
+  if (first && (!document.activeElement || document.activeElement === document.body)) {
+    first.focus();
+  }
+};
+
+document.addEventListener('creuva:updated', (event) => {
+  initFormErrors(event.target instanceof Element ? event.target : document);
+});
+
 document.addEventListener('DOMContentLoaded', () => {
+  initFormErrors();
+  initAnnouncements();
   initStickyHeader();
   initNavigation();
   initSearch();

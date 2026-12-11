@@ -17,6 +17,7 @@ use Contao\CoreBundle\Routing\ContentUrlGenerator;
 use Contao\CoreBundle\Twig\FragmentTemplate;
 use Contao\ModuleModel;
 use Contao\PageModel;
+use Contao\StringUtil;
 use Contao\Validator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -52,6 +53,21 @@ class HeaderController extends AbstractBrandController
         }
 
         $template->set('search', $this->buildSearch($model, $request));
+
+        // Modules and content elements of the theme ("content-<id>") on the right of
+        // the header (e.g. account link, cart)
+        $actions = [];
+
+        foreach (StringUtil::deserialize($model->creuvaHeaderModules, true) as $value) {
+            $isContent = str_starts_with((string) $value, 'content-');
+            $id = (int) ($isContent ? substr((string) $value, 8) : $value);
+
+            if ($id > 0) {
+                $actions[] = ['type' => $isContent ? 'content' : 'module', 'id' => $id];
+            }
+        }
+
+        $template->set('actions', $actions);
 
         return $template->getResponse();
     }

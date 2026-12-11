@@ -8,7 +8,7 @@ declare(strict_types=1);
  * Copyright (C) pdir GmbH <develop@pdir.dev>
  */
 
-$GLOBALS['TL_DCA']['tl_module']['palettes']['creuva_header'] = '{title_legend},name,type;{creuva_logo_legend},creuvaLogo,imgSize,creuvaLogoText;{nav_legend},creuvaNavigation;{link_legend},creuvaUrl1,creuvaLinkTitle1;{creuva_search_legend},creuvaSearch;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID';
+$GLOBALS['TL_DCA']['tl_module']['palettes']['creuva_header'] = '{title_legend},name,type;{creuva_logo_legend},creuvaLogo,imgSize,creuvaLogoText;{nav_legend},creuvaNavigation;{link_legend},creuvaUrl1,creuvaLinkTitle1;{creuva_search_legend},creuvaSearch;{creuva_actions_legend},creuvaHeaderModules;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 $GLOBALS['TL_DCA']['tl_module']['palettes']['creuva_style_switcher'] = '{title_legend},name,type;{config_legend},creuvaPreviewOnly;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 $GLOBALS['TL_DCA']['tl_module']['palettes']['creuva_brand'] = '{title_legend},name,headline,type;{creuva_logo_legend},creuvaLogo,imgSize,creuvaLogoText;{text_legend},creuvaClaim;{creuva_social_legend},creuvaSocialLinks;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 
@@ -59,6 +59,39 @@ $GLOBALS['TL_DCA']['tl_module']['fields']['creuvaSearchPage'] = [
     'eval' => ['fieldType' => 'radio', 'mandatory' => true, 'tl_class' => 'clr'],
     'sql' => ['type' => 'integer', 'unsigned' => true, 'default' => 0],
     'relation' => ['type' => 'hasOne', 'load' => 'lazy'],
+];
+
+// Modules on the right of the header (e.g. account link and cart of a shop),
+// also visible next to the burger button on small screens
+$GLOBALS['TL_DCA']['tl_module']['fields']['creuvaHeaderModules'] = [
+    'inputType' => 'checkboxWizard',
+    'eval' => ['multiple' => true, 'tl_class' => 'clr'],
+    'sql' => ['type' => 'blob', 'length' => 65535, 'notnull' => false],
+];
+
+// Account link for the header: login page for visitors, account page for members
+$GLOBALS['TL_DCA']['tl_module']['palettes']['creuva_account_link'] = '{title_legend},name,type;{redirect_legend},creuvaLoginPage,creuvaAccountPage,creuvaShowName;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID';
+
+$GLOBALS['TL_DCA']['tl_module']['fields']['creuvaLoginPage'] = [
+    'inputType' => 'pageTree',
+    'foreignKey' => 'tl_page.title',
+    'eval' => ['fieldType' => 'radio', 'mandatory' => true, 'tl_class' => 'w50'],
+    'sql' => ['type' => 'integer', 'unsigned' => true, 'default' => 0],
+    'relation' => ['type' => 'hasOne', 'load' => 'lazy'],
+];
+
+$GLOBALS['TL_DCA']['tl_module']['fields']['creuvaAccountPage'] = [
+    'inputType' => 'pageTree',
+    'foreignKey' => 'tl_page.title',
+    'eval' => ['fieldType' => 'radio', 'tl_class' => 'w50'],
+    'sql' => ['type' => 'integer', 'unsigned' => true, 'default' => 0],
+    'relation' => ['type' => 'hasOne', 'load' => 'lazy'],
+];
+
+$GLOBALS['TL_DCA']['tl_module']['fields']['creuvaShowName'] = [
+    'inputType' => 'checkbox',
+    'eval' => ['tl_class' => 'w50 clr'],
+    'sql' => ['type' => 'boolean', 'default' => false],
 ];
 
 $GLOBALS['TL_DCA']['tl_module']['fields']['creuvaClaim'] = [

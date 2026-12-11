@@ -221,7 +221,7 @@ pages:
                   - type: text
                     cssID: u-card
                     headline: { unit: 'h3', value: 'Fließtext' }
-                    text: '<p class="u-lead">Einleitung mit der Klasse u-lead.</p><p>Moderner, gut lesbarer Fließtext mit <strong>fetter</strong> und <em>kursiver</em> Auszeichnung, <mark>Markierung</mark>, <code>Inline-Code</code> und einem <a href="#sg-typografie">Link im Text</a>.</p>'
+                    text: '<p class="u-lead">Einleitung mit der Klasse u-lead.</p><p>Moderner, gut lesbarer Fließtext mit <strong>fetter</strong> und <em>kursiver</em> Auszeichnung, <mark>Markierung</mark>, <code>Inline-Code</code> und einem <a href="#sg-typografie">Link im Text</a>.</p><table><thead><tr><th>Paket</th><th>Laufzeit</th><th>Preis</th></tr></thead><tbody><tr><td>Basis</td><td>monatlich</td><td>19 €</td></tr><tr><td>Profi</td><td>jährlich</td><td>190 €</td></tr></tbody></table>'
                   - type: element_group
                     cssID: u-card
                     children:
@@ -236,6 +236,22 @@ pages:
               - { type: 'headline', headline: 'Akzent.', subline: 'Zweifarbige Überschrift mit', headline_inline: '1' }
               - { type: 'text', creuvaKicker: 'Feld „Dachzeile“', headline: { unit: 'h3', value: 'Text-Element mit Dachzeile' }, text: '<p>Die Dachzeile steht über der Überschrift und ist für Text- und Beschreibungslisten-Elemente verfügbar.</p>' }
               - { type: 'text', customTpl: 'content_element/text/simplebox', headline: { unit: 'h3', value: 'Hinweisbox' }, text: '<p>Dies ist ein hervorgehobener Hinweistext (Templatevariante „simplebox“ aus dem Theme Components Bundle).</p>' }
+          - { type: 'headline', headline: { unit: 'h3', value: 'Hinweisleiste (creuva_announcement)' }, cssID: ['', 'u-mt-m'] }
+          - type: creuva_announcement
+            creuvaAnnouncementStyle: primary
+            creuvaAnnouncementInterval: '5'
+            children:
+              - { type: 'text', text: '<p><strong>Primär:</strong> Mehrere Hinweise wechseln automatisch, mit Pfeilen blättern. <a href="#">Mehr erfahren →</a></p>' }
+              - { type: 'text', text: '<p>Zweiter Hinweis – im Seitenlayout (Bereich „top“) über die ganze Breite.</p>' }
+          - type: creuva_announcement
+            creuvaAnnouncementStyle: accent
+            creuvaAnnouncementDismissible: true
+            children:
+              - { type: 'text', text: '<p><strong>Akzent:</strong> Ein einzelner Hinweis, den Besucher schließen können.</p>' }
+          - type: creuva_announcement
+            creuvaAnnouncementStyle: muted
+            children:
+              - { type: 'text', text: '<p><strong>Hellgrau:</strong> Dezenter Hinweis, z. B. für Öffnungszeiten.</p>' }
 
       - title: Buttons & Links
         cssID: ['sg-buttons', '']

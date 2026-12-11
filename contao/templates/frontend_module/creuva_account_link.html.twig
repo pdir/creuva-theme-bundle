@@ -1,0 +1,14 @@
+{% extends '@Contao/frontend_module/_base.html.twig' %}
+
+{# Icon button in the header: login (visitors) or account (members) #}
+{% set attributes = attrs(attributes|default).addClass('c-icon-action') %}
+{% set label = logged_in ? 'MSC.creuvaAccount'|trans([], 'contao_default') : 'MSC.creuvaLogin'|trans([], 'contao_default') %}
+
+{% block content %}
+    <a class="c-icon-action__link{{ logged_in ? ' is-active' }}" href="{{ href }}"{% if not show_name %} aria-label="{{ label }}"{% endif %}>
+        <svg class="c-icon-action__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        {% if show_name %}
+            <span class="c-icon-action__label">{{ logged_in and name ? name : label }}</span>
+        {% endif %}
+    </a>
+{% endblock %}

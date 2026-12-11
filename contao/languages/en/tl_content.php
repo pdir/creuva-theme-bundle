@@ -45,6 +45,11 @@ $GLOBALS['TL_LANG']['tl_content']['creuvaPageHeaderHeight_options'] = ['small' =
 $GLOBALS['TL_LANG']['tl_content']['creuvaPageHeaderAlign'] = ['Text position', 'Position of the kicker and the headline on the image. Choose "h1" for the headline if it is the main headline of the page.'];
 $GLOBALS['TL_LANG']['tl_content']['creuvaPageHeaderAlign_options'] = ['bottom' => 'Bottom left', 'center' => 'Centered'];
 $GLOBALS['TL_LANG']['tl_content']['creuva_logos_legend'] = 'Appearance';
+$GLOBALS['TL_LANG']['tl_content']['creuva_announcement_legend'] = 'Announcement bar';
+$GLOBALS['TL_LANG']['tl_content']['creuvaAnnouncementStyle'] = ['Color', 'Background of the bar in the colors of the color scheme.'];
+$GLOBALS['TL_LANG']['tl_content']['creuvaAnnouncementStyle_options'] = ['primary' => 'Primary (dark)', 'accent' => 'Accent', 'muted' => 'Light gray'];
+$GLOBALS['TL_LANG']['tl_content']['creuvaAnnouncementInterval'] = ['Change after (seconds)', 'With several announcements: how long one is shown (default: 6). 0 = arrows only. Nothing changes automatically while the pointer or keyboard focus is on the bar or with "reduce motion".'];
+$GLOBALS['TL_LANG']['tl_content']['creuvaAnnouncementDismissible'] = ['Dismissible', 'Shows a close button. The browser remembers it until the text of the announcements changes.'];
 $GLOBALS['TL_LANG']['tl_content']['creuvaLogosHeight'] = ['Logo height', 'Height of the logos as a CSS value, e.g. "4rem" (default: 5rem). The width may be four times the height (word marks); choose a large enough image size.'];
 $GLOBALS['TL_LANG']['tl_content']['creuva_match_legend'] = 'Match';
 $GLOBALS['TL_LANG']['tl_content']['creuvaHomeTeam'] = ['Home team', 'Name of the home team.'];

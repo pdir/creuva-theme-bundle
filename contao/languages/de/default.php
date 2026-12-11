@@ -12,13 +12,18 @@ $GLOBALS['TL_LANG']['CTE']['creuva'] = 'Creuva';
 $GLOBALS['TL_LANG']['CTE']['creuva_hero'] = ['Hero', 'Großer Einstiegsbereich mit Überschrift, Text, Buttons und Bild.'];
 $GLOBALS['TL_LANG']['CTE']['creuva_page_header'] = ['Headerbild', 'Bild oben auf der Seite über die volle Breite oder die Inhaltsbreite, optional mit Dachzeile und Überschrift (h1) auf dem Bild.'];
 $GLOBALS['TL_LANG']['CTE']['creuva_match'] = ['Spielpaarung', 'Nächstes Spiel oder Ergebnis: Wettbewerb, Mannschaften mit Wappen, Anstoß, Spielort und Button.'];
-$GLOBALS['TL_LANG']['CTE']['creuva_logos'] = ['Logoleiste', 'Logos von Kunden oder Partnern, verlinkt über die Metadaten der Dateien. Den Hintergrund bestimmt der Abschnitt (Artikel).'];
+$GLOBALS['TL_LANG']['CTE']['creuva_announcement'] = ['Hinweisleiste', 'Leiste über dem Header für Aktionen, Neuheiten oder Hinweise. Die Hinweise sind die Elemente darin (Textelemente), mehrere wechseln automatisch. Am besten unter Themes › Inhaltselemente anlegen und im Seitenlayout in den Bereich „top“ setzen.'];
+$GLOBALS['TL_LANG']['CTE']['creuva_logos'] =['Logoleiste', 'Logos von Kunden oder Partnern, verlinkt über die Metadaten der Dateien. Den Hintergrund bestimmt der Abschnitt (Artikel).'];
 
 $GLOBALS['TL_LANG']['FMD']['creuva'] = 'Creuva';
 $GLOBALS['TL_LANG']['FMD']['creuva_header'] = ['Creuva Header', 'Kopfbereich mit Logo, Navigation, CTA-Button und mobilem Menü.'];
 $GLOBALS['TL_LANG']['FMD']['creuva_style_switcher'] = ['Creuva Style-Switcher', 'Vorschau der Farbschemen, Designvarianten und Eckenradien im Frontend (z. B. für eine Demo-Website). Am besten im Slot „top“ platzieren.'];
 $GLOBALS['TL_LANG']['FMD']['creuva_brand'] = ['Creuva Marke', 'Logo, Claim und Social-Media-Links, z. B. für den Footer.'];
+$GLOBALS['TL_LANG']['FMD']['creuva_account_link'] = ['Creuva Konto-Link', 'Personen-Symbol für den Header: führt Besucher zur Anmeldung und angemeldete Mitglieder zu ihrem Konto. Im Header-Modul unter „Header-Aktionen“ auswählen.'];
 
+$GLOBALS['TL_LANG']['MSC']['creuvaAccount'] = 'Mein Konto';
+$GLOBALS['TL_LANG']['MSC']['creuvaLogin'] = 'Anmelden';
+$GLOBALS['TL_LANG']['MSC']['creuvaThemeElement'] = 'Element';
 $GLOBALS['TL_LANG']['MSC']['creuvaMenu'] = 'Menü';
 $GLOBALS['TL_LANG']['MSC']['creuvaSubmenu'] = 'Untermenü %s';
 $GLOBALS['TL_LANG']['MSC']['creuvaHome'] = 'Zur Startseite';
@@ -56,6 +61,11 @@ $GLOBALS['TL_LANG']['MSC']['creuvaFormatButton'] = 'Button';
 $GLOBALS['TL_LANG']['MSC']['creuvaFormatButtonSecondary'] = 'Button (sekundär)';
 $GLOBALS['TL_LANG']['FMD']['creuva_logos'] = ['Creuva Logoleiste', 'Logos von Partnern oder Sponsoren, verlinkt über die Metadaten der Dateien. Über die volle Breite, am besten im Slot „prefooter“; im Inhalt das Element „Logoleiste“ verwenden.'];
 $GLOBALS['TL_LANG']['MSC']['creuvaSliderPrev'] = 'Vorheriges Element';
+$GLOBALS['TL_LANG']['MSC']['creuvaAnnouncement'] = 'Hinweise';
+$GLOBALS['TL_LANG']['MSC']['creuvaAnnouncementItem'] = 'Hinweis';
+$GLOBALS['TL_LANG']['MSC']['creuvaAnnouncementPrev'] = 'Vorheriger Hinweis';
+$GLOBALS['TL_LANG']['MSC']['creuvaAnnouncementNext'] = 'Nächster Hinweis';
+$GLOBALS['TL_LANG']['MSC']['creuvaAnnouncementClose'] = 'Hinweise ausblenden';
 $GLOBALS['TL_LANG']['MSC']['creuvaSliderNext'] = 'Nächstes Element';
 $GLOBALS['TL_LANG']['MSC']['creuvaSliderGoTo'] = 'Zu Element %s';
 
@@ -78,3 +88,11 @@ $GLOBALS['TL_LANG']['MSC']['creuvaSearchTip3'] = 'Probieren Sie ein Wort mit äh
 $GLOBALS['TL_LANG']['MSC']['creuvaMatchKickoff'] = 'Anstoß';
 $GLOBALS['TL_LANG']['MSC']['creuvaMatchVersus'] = 'gegen';
 $GLOBALS['TL_LANG']['MSC']['creuvaMatchTo'] = 'zu';
+
+// Maintenance page (error/service_unavailable); "%s" in the title is the highlighted part
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceBadge'] = 'Wartungsarbeiten';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceTitle'] = 'Wir schrauben gerade an %s.';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceHighlight'] = 'der Website';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceText'] = 'Gerade laufen Wartungsarbeiten. In Kürze ist alles wieder erreichbar. Vielen Dank für Ihre Geduld!';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceReload'] = 'Erneut versuchen';
+$GLOBALS['TL_LANG']['MSC']['creuvaMaintenanceContact'] = 'Fragen? Schreiben Sie uns: %s';
