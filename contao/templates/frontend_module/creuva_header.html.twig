@@ -12,6 +12,15 @@
         {{ block('search_component') }}
     {% endif %}
 
+    {# Modules and content elements on the right (e.g. account link, cart), also
+       visible on smartphones #}
+    {% set action_modules = actions|default([])|map(action => 'content' == action.type ? content_element(action.id) : frontend_module(action.id))|filter(html => html|trim) %}
+    {% if action_modules %}
+        <div class="c-header__actions">
+            {% for html in action_modules %}{{ html|raw }}{% endfor %}
+        </div>
+    {% endif %}
+
     {% if navigation or cta %}
         <button class="c-header__toggle" type="button" aria-expanded="false" aria-controls="{{ nav_id }}" data-creuva-nav-toggle>
             <span class="c-burger" aria-hidden="true"><span></span></span>

@@ -1,0 +1,65 @@
+{#
+    Announcement bar: every nested element (usually a text element) is one
+    announcement. Several announcements change automatically (creuva.js,
+    data-creuva-announcement): fade, arrows, pause on hover and focus, no
+    automatic change with "reduce motion". Without JavaScript all announcements
+    are shown one below the other. With "dismissible" a close button hides the
+    bar until its text changes (localStorage).
+
+    Variables: style (primary, accent, muted), interval (seconds, 0 = arrows
+    only), dismissible
+#}
+{% extends '@Contao/content_element/_base.html.twig' %}
+
+{% set items = nested_fragments|map(fragment => content_element(fragment))|filter(html => html|trim) %}
+
+{% set attributes = attrs(attributes|default)
+    .addClass(['c-announcement', 'c-announcement--' ~ style])
+    .set('aria-label', 'MSC.creuvaAnnouncement'|trans([], 'contao_default'))
+    .set('data-creuva-announcement', '')
+    .set('data-interval', interval)
+    .set('data-dismissible', true, dismissible)
+%}
+
+{% block wrapper %}
+    {% if items or as_editor_view %}
+        {{ parent() }}
+
+        {#- A closed bar is hidden right away and not only by creuva.js after
+            loading, otherwise it shows up and the page jumps (same key as in
+            initAnnouncements) -#}
+        {% if dismissible and not as_editor_view %}
+            <script{{ attrs().setIfExists('nonce', csp_nonce('script-src')) }}>(()=>{const b=document.currentScript.previousElementSibling;const t=b.textContent.replace(/\s+/g,' ').trim();let h=0;for(let i=0;i<t.length;i+=1){h=(Math.imul(31,h)+t.charCodeAt(i))|0}try{if(localStorage.getItem('creuva-announcement-'+(h>>>0).toString(36))){b.hidden=true}}catch(e){}})();</script>
+        {% endif %}
+    {% endif %}
+{% endblock %}
+
+{% block wrapper_tag %}section{% endblock %}
+
+{% block content %}
+    {% set several = items|length > 1 %}
+
+    {% if several and not as_editor_view %}
+        <button class="c-announcement__arrow c-announcement__arrow--prev" type="button" data-announcement-prev hidden>
+            <span class="u-visually-hidden">{{ 'MSC.creuvaAnnouncementPrev'|trans([], 'contao_default') }}</span>
+        </button>
+    {% endif %}
+
+    <div class="c-announcement__track"{% if several %} aria-live="polite"{% endif %}>
+        {% for html in items %}
+            <div class="c-announcement__item"{% if several %} aria-roledescription="{{ 'MSC.creuvaAnnouncementItem'|trans([], 'contao_default') }}" aria-label="{{ loop.index }} / {{ items|length }}"{% endif %}>{{ html|raw }}</div>
+        {% endfor %}
+    </div>
+
+    {% if several and not as_editor_view %}
+        <button class="c-announcement__arrow c-announcement__arrow--next" type="button" data-announcement-next hidden>
+            <span class="u-visually-hidden">{{ 'MSC.creuvaAnnouncementNext'|trans([], 'contao_default') }}</span>
+        </button>
+    {% endif %}
+
+    {% if dismissible and not as_editor_view %}
+        <button class="c-announcement__close" type="button" data-announcement-close hidden>
+            <span class="u-visually-hidden">{{ 'MSC.creuvaAnnouncementClose'|trans([], 'contao_default') }}</span>
+        </button>
+    {% endif %}
+{% endblock %}

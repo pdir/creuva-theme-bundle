@@ -16,6 +16,7 @@ use Pdir\CreuvaThemeBundle\Design\DesignResolver;
 use Pdir\CreuvaThemeBundle\Design\FaviconResolver;
 use Pdir\CreuvaThemeBundle\Design\StylesheetResolver;
 use Pdir\CreuvaThemeBundle\Image\GalleryImages;
+use Pdir\CreuvaThemeBundle\Image\OpenGraphImage;
 use Pdir\CreuvaThemeBundle\License\LicenseManager;
 use Pdir\CreuvaThemeBundle\Maintenance\MaintenancePage;
 use Pdir\CreuvaThemeBundle\OpenGraph\OpenGraph;
@@ -33,6 +34,7 @@ class CreuvaExtension extends AbstractExtension
         private readonly OpenGraph $openGraph,
         private readonly LicenseManager $licenseManager,
         private readonly MaintenancePage $maintenancePage,
+        private readonly OpenGraphImage $openGraphImage,
     ) {
     }
 
@@ -52,6 +54,9 @@ class CreuvaExtension extends AbstractExtension
             new TwigFunction('creuva_favicon_svg', $this->faviconResolver->resolve(...)),
             // Usage: {% set og = creuva_open_graph(page) %} → type, locale, image, published, modified
             new TwigFunction('creuva_open_graph', $this->openGraph->resolve(...)),
+            // Usage: {% do creuva_og_image('isotope/k/kerze.jpg', alt) %} → link preview image of the
+            // page (path relative to the project directory or UUID), e.g. in a reader template
+            new TwigFunction('creuva_og_image', $this->openGraphImage->prefer(...)),
             // Usage: {% if not creuva_licensed(page) %} → "powered by" link (LICENSE, section 2)
             new TwigFunction('creuva_licensed', $this->licenseManager->isLicensed(...)),
             // Usage: {% set maintenance = creuva_maintenance() %} → null without the Creuva layout

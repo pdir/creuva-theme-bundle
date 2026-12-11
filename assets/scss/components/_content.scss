@@ -63,6 +63,57 @@
       background: var(--c-surface-muted);
       font-size: 0.9em;
     }
+
+    // Table in the running text (rich text editor): open table with row
+    // lines, small muted head, no outer frame (fits into cards)
+    table {
+      width: 100%;
+      margin-block: var(--space-m);
+      border-collapse: collapse;
+      font-size: var(--fs-small);
+
+      &:first-child {
+        margin-top: 0;
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    th,
+    td {
+      padding: 0.7rem 0.75rem;
+      border-bottom: 1px solid var(--c-border);
+      text-align: left;
+      vertical-align: top;
+
+      &:first-child {
+        padding-left: 0;
+      }
+
+      &:last-child {
+        padding-right: 0;
+      }
+    }
+
+    thead th {
+      padding-top: 0;
+      border-bottom-width: 2px;
+      color: var(--c-text-muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    tbody th {
+      font-weight: 600;
+    }
+
+    tbody tr:last-child > * {
+      border-bottom: 0;
+    }
   }
 
   // Lead text (u-lead) and section intros (grid with u-align-end): a link as

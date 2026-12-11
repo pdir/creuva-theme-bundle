@@ -10,7 +10,25 @@ Types of changes
     Security in case of vulnerabilities.
 )
 
-## [1.3.0](https://github.com/pdir/creuva-theme-bundle/tree/1.3.0) – 2026-12-03
+## [1.4.0](https://github.com/pdir/creuva-theme-bundle/tree/1.4.0) – 2026-12-11
+
+- [Added] Twig function `creuva_og_image(path|uuid, alt)`: content of the page (e.g. the product details of the Creuva shop) sets the link preview image (`og:image`)
+- [Added] Form errors of Contao widgets are linked to their field (`aria-invalid`, `aria-describedby`) and the first invalid field gets the focus; content loaded later dispatches `creuva:updated`
+- [Changed] The page header counts as image source for the link preview, before images further down the page
+- [Added] Page layout: setting "Header background" (*Creuva design*), the header as a surface with a line below or tinted; the default stays the page background, so existing websites do not change (demo definitions: `design: {header: surface}`)
+- [Changed] The element after the breadcrumb (e.g. the page header) follows with the same space as above the breadcrumb
+- [Added] Content element "Announcement bar" (`creuva_announcement`): container for short announcements above the header (layout slot "top", usually created under *Themes › Content elements*), several announcements change with a fade and can be browsed with arrows; color primary, accent or muted, interval in seconds (0 = arrows only), optionally dismissible (stored in `localStorage`); two lines at most on small screens. Used in the standard and shop demo and shown in the styleguide
+- [Added] Demo definitions: nested content elements of the theme (`children` in `themeElements`), export of theme content elements in the layout slots (`layout: {top: ['content:<key>']}`)
+- [Added] Header module: "Header actions" (*Modules on the right of the header*), small modules and content elements of the theme next to the search and the CTA button, e.g. an account link or the cart of a shop; they stay visible next to the burger button on small screens
+- [Added] Front end module "Creuva account link": person icon that links to the login page or, for logged in members, to the account page, optionally with the first name
+- [Added] Demo extensions (`DemoExtensionInterface`, `AbstractDemoExtension`, tag `creuva.demo_extension`): other bundles add own demos, import and export own data next to the pages, resolve own references (`<type>:<key>`) and add a section to the styleguide; used by the Creuva shop (`pdir/creuva-isotope-bundle`)
+- [Added] Demo definitions: content elements of the theme (`themeElements`, `content:<key>`, e.g. in the header actions), member groups (`memberGroups`, `member_group:<key>`, an existing group with the same name is reused), comma separated references (`{csv: […]}`) and virtual fields stored in `jsonData`
+- [Added] Export: member groups, the pages of the fields `pwResetPage`, `creuvaAccountPage` and `creuvaLoginPage`, references inside rows of wizards and the data of demo extensions
+- [Added] Page layout: Twig blocks `creuva_stylesheets` and `creuva_scripts` for the assets of extensions
+- [Added] Tables in the running text of text elements are styled: open table with row lines and a small muted head, also inside cards
+- [Added] Demo import: `file:files/<path>` references an existing file or folder in the file manager (e.g. `logo: file:files/design/logo.svg`) without copying it; files missing in `tl_files` are synchronized
+
+## [1.3.0](https://github.com/pdir/creuva-theme-bundle/tree/1.3.0) – 2026-12-02
 
 - [Added] License activation (*Layout › Creuva › License*): with a license of the pdir license check, the "powered by contao-themes.net" link is no longer shown. The license is a signed token (Ed25519) for the domain and its subdomains, stored in the website root and verified offline in the front end
 - [Added] Back end: "Order license" button with a link to the shop and a link to the documentation (*Layout › Creuva*)

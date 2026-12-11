@@ -17,7 +17,7 @@ use Pdir\CreuvaThemeBundle\Design\DesignSettings;
  */
 PaletteManipulator::create()
     ->addLegend('creuva_legend', 'modules_legend', PaletteManipulator::POSITION_AFTER)
-    ->addField(['creuvaScheme', 'creuvaVariant', 'creuvaTypography', 'creuvaRadius','creuvaPrimaryColor', 'creuvaAccentColor', 'creuvaLogoHeight', 'creuvaAnimations', 'creuvaStylesheets'], 'creuva_legend', PaletteManipulator::POSITION_APPEND)
+    ->addField(['creuvaScheme', 'creuvaVariant', 'creuvaTypography', 'creuvaRadius','creuvaPrimaryColor', 'creuvaAccentColor', 'creuvaLogoHeight', 'creuvaHeaderStyle', 'creuvaAnimations', 'creuvaStylesheets'], 'creuva_legend', PaletteManipulator::POSITION_APPEND)
     ->applyToPalette('modern', 'tl_layout')
 ;
 
@@ -69,6 +69,16 @@ $GLOBALS['TL_DCA']['tl_layout']['fields']['creuvaAccentColor'] = [
 $GLOBALS['TL_DCA']['tl_layout']['fields']['creuvaLogoHeight'] = [
     'inputType' => 'text',
     'eval' => ['maxlength' => 16, 'rgxp' => 'custom', 'customRgxp' => DesignSettings::LOGO_HEIGHT_PATTERN, 'placeholder' => '2.25rem', 'tl_class' => 'w50 clr'],
+    'sql' => ['type' => 'string', 'length' => 16, 'default' => ''],
+];
+
+// Background of the header bar, output as data-header on <html> (see
+// layout/_header.scss); empty = page background like before
+$GLOBALS['TL_DCA']['tl_layout']['fields']['creuvaHeaderStyle'] = [
+    'inputType' => 'select',
+    'options' => array_values(array_filter(DesignSettings::HEADER_STYLES)),
+    'reference' => &$GLOBALS['TL_LANG']['tl_layout']['creuvaHeaderStyle_options'],
+    'eval' => ['includeBlankOption' => true, 'blankOptionLabel' => &$GLOBALS['TL_LANG']['tl_layout']['creuvaHeaderStyle_blank'], 'tl_class' => 'w50'],
     'sql' => ['type' => 'string', 'length' => 16, 'default' => ''],
 ];
 
