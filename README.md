@@ -1091,6 +1091,41 @@ JavaScript bleibt die Seite hell. Im Style-Switcher heißt die Option „System�
   Slider-Steuerung und Hintergründe. Links im Text erscheinen mit ihrer Adresse, Akkordeons sind
   aufgeklappt, Karten und Bilder werden nicht über Seiten getrennt.
 
+## Cookie-Hinweis (Klaro)
+
+Ist der [Klaro Consent Manager](https://github.com/pdir/klaro-consent-manager) installiert
+(`pdir/contao-klaro-consent-manager`, für die modernen Seitenlayouts ab der Version mit
+`LayoutListener`), erscheint er automatisch im Creuva-Design – ohne eigene Einstellung. Farben,
+Hell/Dunkel, Farbschema, Eckenradius und Schriften kommen aus den Tokens des Themes
+(`assets/scss/components/_klaro.scss`):
+
+| Klaro-Variante | Darstellung |
+|---|---|
+| Cookie-Hinweis | Karte unten rechts (ab 1024 px), darunter schwebend über die volle Breite; Titel aus dem fett gesetzten ersten Absatz, Link „Lassen Sie mich wählen“, darunter die Buttons in gleicher Breite |
+| Hinweis als Modal (*Hinweis als Modal* bzw. *Zustimmung erzwingen*) | Zentrierte Karte über abgedunkeltem, weichgezeichnetem Hintergrund |
+| Einstellungen (Zwecke und Dienste) | Modal-Karte mit Schaltern in der Primärfarbe, Pflicht- und teilweise aktive Zwecke halbtransparent; Footer mit den Buttons bleibt beim Scrollen sichtbar |
+| Kontext-Hinweis (blockiertes Video, Karte …) | Erhabene Karte (Fläche, Rahmen, Schatten), hebt sich auf weißen und grauen Abschnitten ab; Variante `cm-dark` in dunkler Primärfarbe |
+| Eingebettete Varianten (`cn-embedded`, `cm-embedded`) | Wie oben, aber ohne feste Position |
+
+Buttons: „Akzeptieren“ als primärer Button, „Ablehnen“ als sekundärer, „Ausgewählte akzeptieren“
+und „bis auf Widerruf“ als Outline-Button. Bei reduzierter Bewegung bzw. *Animationen: keine* blendet
+der Hinweis ohne Animation ein, beim Drucken wird er ausgeblendet.
+
+Klaro fügt sein CSS erst zur Laufzeit ohne Cascade-Layer ein. Die Klaro-Variablen (`--green1`,
+`--dark1` …) setzt das Theme deshalb im Layer, alle anderen Regeln stehen ungelayert mit
+ID-Spezifität. Am einfachsten passt man ihn deshalb über die Tokens des Themes oder Klaros
+Variablen an; einzelne eigene Regeln (unter *Eigene Stylesheets*) beginnen mit `#klaro .klaro`, z. B.
+`#klaro .klaro .cookie-notice:not(.cookie-modal-notice) { … }`. Die Position des Hinweises
+(ab 1024 px) lässt sich über Klaros Variablen ändern:
+
+```css
+.klaro {
+  --notice-left: 1.5rem;   /* unten links statt rechts */
+  --notice-right: auto;
+  --notice-max-width: 30rem;
+}
+```
+
 ## Wartungsseite
 
 Im Wartungsmodus zeigt Creuva statt der Contao-Seite eine eigene Wartungsseite im Design der
