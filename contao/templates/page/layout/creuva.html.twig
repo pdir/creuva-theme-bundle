@@ -74,6 +74,10 @@
        before the own stylesheets of the page layout #}
     {% block creuva_stylesheets %}
         <link rel="stylesheet" href="{{ asset('creuva.css', 'creuva_theme') }}">
+        {# Only on pages with the Klaro consent manager (KlaroStylesheetListener) #}
+        {% if creuva_klaro|default(false) %}
+            <link rel="stylesheet" href="{{ asset('creuva-klaro.css', 'creuva_theme') }}">
+        {% endif %}
     {% endblock %}
     {# Own stylesheets of the page layout (individual adjustments) #}
     {% for stylesheet in creuva_stylesheets(layout|default(null)) %}

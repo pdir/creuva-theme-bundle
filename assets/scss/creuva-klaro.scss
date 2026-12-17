@@ -1,0 +1,4 @@
+// Styles of the Klaro consent manager, loaded only on pages that include Klaro
+// (src/EventListener/KlaroStylesheetListener.php). The layers are declared by
+// creuva.css, which is always loaded before.
+@use 'components/klaro';

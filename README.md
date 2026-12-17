@@ -1097,7 +1097,16 @@ Ist der [Klaro Consent Manager](https://github.com/pdir/klaro-consent-manager) i
 (`pdir/contao-klaro-consent-manager`, für die modernen Seitenlayouts ab der Version mit
 `LayoutListener`), erscheint er automatisch im Creuva-Design – ohne eigene Einstellung. Farben,
 Hell/Dunkel, Farbschema, Eckenradius und Schriften kommen aus den Tokens des Themes
-(`assets/scss/components/_klaro.scss`):
+(`assets/scss/components/_klaro.scss`).
+
+Die Styles liegen in einer eigenen Datei `public/creuva-klaro.css` (Build-Einstieg
+`assets/scss/creuva-klaro.scss`, rund 2 KB gzip). Sie wird nur auf Seiten geladen, auf denen Klaro
+tatsächlich eingebunden ist: Der `KlaroStylesheetListener` läuft nach dem Listener des Klaro-Bundles
+und prüft nur, ob dieses sein Script in `$GLOBALS['TL_BODY']['klaro']` eingetragen hat (Konfiguration im
+Startpunkt gewählt, Seite nicht ausgeschlossen). Er nutzt keine Klassen des Klaro-Bundles – ist es nicht
+installiert, passiert nichts.
+
+Die Varianten im Überblick:
 
 | Klaro-Variante | Darstellung |
 |---|---|

@@ -10,9 +10,9 @@ Types of changes
     Security in case of vulnerabilities.
 )
 
-## [1.5.0](https://github.com/pdir/creuva-theme-bundle/tree/1.5.0) – 2026-12-16
+## [1.5.0](https://github.com/pdir/creuva-theme-bundle/tree/1.5.0) – 2026-12-17
 
-- [Added] Klaro consent manager in the Creuva design: cookie notice as card, notice as modal, settings modal with switches, contextual consent notices (light and `cm-dark`) and embedded variants follow the theme colors, dark mode, corner radius and fonts (`components/_klaro.scss`)
+- [Added] Klaro consent manager in the Creuva design: cookie notice as card, notice as modal, settings modal with switches, contextual consent notices (light and `cm-dark`) and embedded variants follow the theme colors, dark mode, corner radius and fonts (`components/_klaro.scss`); separate stylesheet `creuva-klaro.css`, loaded by `KlaroStylesheetListener` only on pages that include Klaro (no dependency on the Klaro bundle)
 
 ## [1.4.1](https://github.com/pdir/creuva-theme-bundle/tree/1.4.1) – 2026-12-11
 
