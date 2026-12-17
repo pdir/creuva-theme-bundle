@@ -70,6 +70,8 @@ export default defineConfig(({ mode }) => ({
         backend: resolve(import.meta.dirname, 'assets/js/backend.js'),
         // Inlined into the maintenance page, see src/Maintenance/MaintenancePage.php
         maintenance: resolve(import.meta.dirname, 'assets/scss/maintenance.scss'),
+        // Only on pages with the Klaro consent manager, see src/EventListener/KlaroStylesheetListener.php
+        'creuva-klaro': resolve(import.meta.dirname, 'assets/scss/creuva-klaro.scss'),
       },
       output: {
         entryFileNames: '[name].js',

@@ -1,0 +1,517 @@
+@use '../mixins' as *;
+
+// Klaro consent manager (pdir/contao-klaro-consent-manager) in the Creuva
+// design: cookie notice (card at the bottom right, floating sheet on mobile),
+// notice as modal (option "Hinweis als Modal"), settings modal with switches,
+// contextual consent notices of blocked services (light and dark) and the
+// embedded variants. Light/dark mode, color scheme, corner radius and fonts
+// follow the theme tokens.
+//
+// Klaro injects its CSS at runtime, unlayered and after the theme CSS. Its
+// custom properties (--green1, --dark1 …) are never defined by Klaro itself,
+// so they are set in the layer. Everything else is overridden unlayered with
+// the root selector $k: :is() takes the specificity of its strongest argument
+// (an ID that never exists), which beats every Klaro selector – also in the
+// context notices, which are rendered outside of #klaro.
+$k: '.klaro:is(.klaro, #creuva-klaro)';
+
+@layer creuva.components {
+  .klaro {
+    // Shape and type
+    --font-family: var(--font-sans);
+    --title-font-family: var(--font-heading);
+    --font-size: var(--fs-small);
+    --border-radius: var(--radius-l);
+    --border-width: 1px;
+    --border-style: solid;
+
+    // Colors (Klaro's dark default mapped to the light/dark theme colors)
+    --green1: var(--c-primary);
+    --green2: color-mix(in srgb, var(--c-primary) 55%, var(--c-surface));
+    --green3: var(--c-accent);
+    --blue1: var(--c-primary);
+    --blue2: var(--c-link);
+    --dark1: var(--c-surface);
+    --dark2: var(--c-border);
+    --dark3: var(--c-text-muted);
+    --light1: var(--c-text);
+    --light2: var(--c-border);
+    --light3: var(--c-text-muted);
+    --white1: var(--c-surface);
+    --white2: var(--c-surface-muted);
+    --white3: var(--c-surface);
+    --button-text-color: var(--c-primary-contrast);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Unlayered overrides (see above)
+
+#{$k} {
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+
+  a:not(.cm-btn) {
+    color: var(--c-link);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  // Buttons: secondary by default (decline, close), "accept" as primary,
+  // "save selection" and "always allow" as outline button
+  .cm-btn {
+    @include button-base;
+  }
+
+  .cm-btn {
+    justify-content: center;
+    margin: 0;
+    font-family: inherit;
+    text-align: center;
+    cursor: pointer;
+    @include button-secondary;
+  }
+
+  .cm-btn.cm-btn-success,
+  .cm-btn.cm-btn-accept-all {
+    border-color: var(--c-primary);
+    background: var(--c-primary);
+    color: var(--c-primary-contrast);
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--c-primary) 85%, #000);
+      background: color-mix(in srgb, var(--c-primary) 85%, #000);
+      box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--c-primary) 70%, transparent);
+    }
+  }
+
+  .cm-btn.cm-btn-info,
+  .cm-btn.cm-btn-success-var {
+    @include button-outline(--c-primary, --c-primary-contrast);
+  }
+
+  .cm-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  // Switches
+  .cm-list-label .slider {
+    border: 1px solid color-mix(in srgb, var(--c-text) 28%, transparent);
+    background-color: var(--c-surface-muted);
+    box-shadow: none;
+    transition: background-color var(--transition), border-color var(--transition);
+
+    &::before {
+      bottom: 4px;
+      left: 4px;
+      background-color: color-mix(in srgb, var(--c-text) 12%, var(--c-surface));
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+      transition: transform var(--transition-hover), background-color var(--transition);
+    }
+  }
+
+  .cm-list-input:checked + .cm-list-label .slider {
+    border-color: var(--c-primary);
+    background-color: var(--c-primary);
+    opacity: 1;
+
+    &::before {
+      background-color: var(--c-primary-contrast);
+    }
+  }
+
+  // Always on (required) and partly selected purposes
+  .cm-list-input.required:checked + .cm-list-label .slider,
+  .cm-list-input.half-checked:checked + .cm-list-label .slider,
+  .cm-list-input.only-required + .cm-list-label .slider {
+    border-color: var(--c-primary);
+    background-color: color-mix(in srgb, var(--c-primary) 50%, var(--c-surface));
+    opacity: 1;
+  }
+
+  .cm-list-input:focus + .cm-list-label .slider {
+    box-shadow: none;
+  }
+
+  .cm-list-input:focus-visible + .cm-list-label .slider {
+    outline: 3px solid var(--c-accent-text);
+    outline-offset: 3px;
+  }
+
+  .cm-list-title {
+    color: var(--c-text);
+    font-size: 1em;
+  }
+
+  .cm-list-description {
+    color: var(--c-text-muted);
+    font-size: 0.95em;
+  }
+
+  // Cookie notice
+  .cookie-notice:not(.cookie-modal-notice) {
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-l);
+    background: var(--c-surface);
+    box-shadow: var(--shadow-l);
+    color: var(--c-text);
+  }
+
+  .cookie-notice:not(.cookie-modal-notice, .cn-embedded) {
+    position: fixed;
+    top: auto;
+    right: var(--space-s);
+    bottom: var(--space-s);
+    left: var(--space-s);
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 2 * var(--space-s));
+    overflow: auto;
+    animation: creuva-klaro-in 0.5s var(--ease-out) both;
+
+    @media (min-width: 1024px) {
+      top: var(--notice-top, auto);
+      right: var(--notice-right, var(--space-m));
+      bottom: var(--notice-bottom, var(--space-m));
+      left: var(--notice-left, auto);
+      max-width: var(--notice-max-width, 27rem);
+    }
+  }
+
+  .cookie-notice:not(.cookie-modal-notice) .cn-body,
+  .cookie-modal-notice {
+    padding: var(--space-m);
+  }
+
+  .cookie-notice {
+    p,
+    li {
+      margin: 0;
+      color: var(--c-text);
+      line-height: 1.55;
+    }
+
+    p + p {
+      margin-top: var(--space-2xs);
+    }
+
+    strong {
+      color: var(--c-text);
+    }
+
+    // Title: headline or the bold first paragraph of the bundle's text
+    :is(h1, h2, h3),
+    p:first-child > strong:only-child {
+      display: block;
+      margin: 0 0 var(--space-2xs);
+      color: var(--c-text);
+      font-family: var(--font-heading);
+      font-size: var(--fs-large);
+      font-weight: var(--font-weight-heading);
+      line-height: 1.25;
+    }
+
+    p.cn-changes {
+      color: var(--c-accent-text);
+      font-weight: 600;
+      text-decoration: none;
+    }
+  }
+
+  // Link "Lassen Sie mich wählen" in one row, the buttons in equal width below
+  .cn-ok {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin-top: var(--space-s);
+
+    a,
+    div {
+      margin-top: 0;
+    }
+  }
+
+  .cn-buttons {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    width: auto;
+    margin: 0;
+
+    .cm-btn {
+      flex: 1 1 auto;
+      width: auto;
+      margin: 0;
+    }
+  }
+
+  // Modal: settings and notice as modal
+  .cookie-modal .cm-bg {
+    background: rgb(10 18 14 / 0.55);
+    backdrop-filter: blur(4px);
+    animation: creuva-klaro-fade 0.35s ease both;
+  }
+
+  .cookie-modal .cm-modal.cm-klaro,
+  .cookie-modal-notice {
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-l);
+    background: var(--c-surface);
+    box-shadow: var(--shadow-l);
+    color: var(--c-text);
+  }
+
+  .cookie-modal:not(.cm-embedded) {
+    .cm-modal.cm-klaro {
+      max-width: 42rem;
+      max-height: calc(100dvh - 2 * var(--space-s));
+      overflow: auto;
+      animation: creuva-klaro-fade 0.35s ease both;
+      overscroll-behavior: contain;
+    }
+
+    .cookie-modal-notice {
+      max-width: 30rem;
+      max-height: calc(100dvh - 2 * var(--space-s));
+      animation: creuva-klaro-fade 0.35s ease both;
+    }
+
+    // Klaro stretches both over the full width on small screens
+    @media (max-width: 659px) {
+      .cm-modal.cm-klaro {
+        right: var(--space-s);
+        left: var(--space-s);
+        width: auto;
+      }
+    }
+
+    @media (max-width: 499px) {
+      .cookie-modal-notice {
+        position: fixed;
+        right: var(--space-s);
+        left: var(--space-s);
+        width: auto;
+        margin: 0;
+      }
+    }
+  }
+
+  .cookie-modal .cm-modal {
+    .cm-header {
+      padding: var(--space-m) var(--space-m) var(--space-s);
+      padding-right: calc(var(--space-m) + 2.75rem);
+      border-bottom-color: var(--c-border);
+
+      h1 {
+        margin: 0 0 var(--space-2xs);
+        color: var(--c-text);
+        font-family: var(--font-heading);
+        font-size: var(--fs-h3);
+        font-weight: var(--font-weight-heading);
+        line-height: 1.2;
+      }
+
+      p {
+        margin: 0;
+        color: var(--c-text-muted);
+      }
+    }
+
+    // Close button (×) as round icon button
+    .hide {
+      top: var(--space-s);
+      right: var(--space-s);
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      padding: 0;
+      border-radius: 50%;
+      transition: background-color var(--transition);
+
+      &:hover {
+        background: var(--c-surface-muted);
+      }
+
+      svg {
+        width: 1rem;
+        height: 1rem;
+        stroke: var(--c-text);
+      }
+    }
+
+    .cm-body {
+      padding: var(--space-s) var(--space-m);
+    }
+
+    .cm-body ul.cm-purposes li.cm-purpose,
+    .cm-body ul.cm-purposes li.cm-service,
+    .cm-body ul.cm-services li.cm-purpose {
+      padding-block: var(--space-xs);
+    }
+
+    .cm-body ul.cm-purposes li.cm-purpose.cm-toggle-all {
+      margin-top: var(--space-xs);
+      padding-top: var(--space-s);
+      border-top-color: var(--c-border);
+    }
+
+    .cm-body ul.cm-purposes li.cm-purpose p.purposes,
+    .cm-body ul.cm-purposes li.cm-service p.purposes {
+      color: var(--c-text-muted);
+    }
+
+    .cm-body ul.cm-purposes li.cm-purpose span.cm-required,
+    .cm-body ul.cm-purposes li.cm-purpose span.cm-opt-out {
+      color: var(--c-text-muted);
+    }
+
+    .cm-body ul.cm-purposes li.cm-purpose .cm-services .cm-caret {
+      margin-top: var(--space-2xs);
+      color: var(--c-text-muted);
+
+      a {
+        font-size: 0.9em;
+      }
+    }
+
+    // Sticky, so the buttons stay visible in long lists (mobile)
+    .cm-footer {
+      position: sticky;
+      bottom: 0;
+      padding: var(--space-s) var(--space-m) var(--space-m);
+      border-top-color: var(--c-border);
+      background: var(--c-surface);
+    }
+
+    .cm-footer-buttons {
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+
+      .cm-btn {
+        flex: 1 1 auto;
+      }
+    }
+
+    .cm-footer .cm-powered-by {
+      padding: var(--space-xs) 0 0;
+      font-size: 0.8em;
+
+      a {
+        color: var(--c-text-muted);
+        font-weight: 400;
+      }
+    }
+  }
+
+  .cookie-modal-notice .cn-ok {
+    margin-top: var(--space-m);
+
+    > .cm-btn {
+      flex: 1 1 100%;
+    }
+  }
+
+  // Contextual consent notice of a blocked service (video, map …)
+  // as a raised card (surface, border, shadow), so it stands out on white
+  // and on muted section backgrounds alike; --card-* of the section apply
+  .context-notice {
+    gap: var(--space-xs);
+    padding: var(--space-m);
+    border: 1px solid var(--card-border, var(--c-border));
+    border-radius: var(--radius-l);
+    background:
+      radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--c-primary) 9%, transparent), transparent 70%),
+      var(--card-bg, var(--c-surface));
+    box-shadow: var(--shadow-m);
+    color: var(--c-text);
+
+    p {
+      max-width: 36rem;
+      margin: 0;
+      color: var(--c-text);
+    }
+
+    p.cm-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-xs);
+      margin-top: var(--space-2xs);
+    }
+  }
+
+  .context-notice.cm-dark {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--scheme-primary) 70%, #000);
+    color: #fff;
+
+    p {
+      color: #fff;
+    }
+
+    a:not(.cm-btn) {
+      color: #fff;
+    }
+
+    .cm-btn.cm-btn-success,
+    .cm-btn.cm-btn-accept-all {
+      border-color: #fff;
+      background: #fff;
+      color: color-mix(in srgb, var(--scheme-primary) 70%, #000);
+    }
+
+    .cm-btn.cm-btn-success-var,
+    .cm-btn.cm-btn-info {
+      border-color: #fff;
+      color: #fff;
+
+      &:hover {
+        background: #fff;
+        color: color-mix(in srgb, var(--scheme-primary) 70%, #000);
+      }
+    }
+  }
+}
+
+@keyframes creuva-klaro-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes creuva-klaro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #{$k} * {
+    animation: none !important;
+  }
+}
+
+:root[data-animations='none'] #{$k} * {
+  animation: none !important;
+}
+
+@media print {
+  #klaro {
+    display: none;
+  }
+}
